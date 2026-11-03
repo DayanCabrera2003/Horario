@@ -15,6 +15,8 @@ Por dónde empezar:
 - **[`ejemplos/`](ejemplos/README.md)** — las situaciones de la facultad
   escritas en el lenguaje, cada una junto al Excel, la página web y el texto
   que produce, ya generados para abrirlos sin instalar nada.
+- **[`tutoriales/`](tutoriales/README.md)** — dos tutoriales por lecciones:
+  describir una situación propia, y añadir una arquitectura de salida propia.
 
 ## Pruébalo
 
