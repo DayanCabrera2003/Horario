@@ -546,6 +546,26 @@ guía del lenguaje.
   (datos (list "tabla" (fila "campo" valor ...) ...)))
 ```
 
+Y para usarla, desde SBCL arrancado en la carpeta `Horario`:
+
+```lisp
+(require :asdf)                                   ; una vez por sesion
+(push (uiop:getcwd) asdf:*central-registry*)
+(asdf:load-system :situacion/demostracion)
+
+(load "ARCHIVO.lisp")                             ; cada vez que cambie
+(in-package #:situacion.casos)
+(analisis:analizar NOMBRE)
+(ensure-directories-exist "salida/")
+(protocolo:materializar (situacion.texto:hacer-texto) NOMBRE DATOS "salida/NOMBRE.txt")
+(protocolo:materializar (situacion.web:hacer-web)     NOMBRE DATOS "salida/NOMBRE.html")
+(protocolo:materializar (situacion.excel:hacer-excel) NOMBRE DATOS "salida/NOMBRE-plano.json")
+```
+
+```sh
+python3 materializador/materializar.py salida/NOMBRE-plano.json salida/NOMBRE.xlsx
+```
+
 | Expresión | Qué hace |
 |---|---|
 | `(de fila C)` | Campo `C` de esta fila |
