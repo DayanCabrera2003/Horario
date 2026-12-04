@@ -13,16 +13,20 @@
 #
 # Necesita sbcl, python3 con openpyxl y llama-server (llama.cpp). La
 # primera vez descarga el modelo (unos 2 GB) de Hugging Face y construye el
-# validador del lenguaje; las siguientes, arranca en segundos.
+# validador del lenguaje; las siguientes, arranca en segundos. Los dos se
+# guardan en ~/.cache/horario-entrevista/.
 #
 # Variables opcionales:
-#   MODELO       el modelo en Hugging Face (usuario/repositorio:CUANTIZACION)
+#   MODELO       un archivo .gguf propio, en vez del publicado
 #   NLBENCH_LLM  un servidor del modelo ya encendido (p. ej.
 #                http://127.0.0.1:8080); si se da, no se arranca otro
 #   HILOS        hilos de CPU para el modelo (por defecto 4)
 set -e
 
-MODELO="${MODELO:-Dayan03/Qwen3.5-2B-entrevista-GGUF:Q8_0}"
+# El modelo publicado: repositorio de Hugging Face, archivo y su sha256.
+REPOSITORIO="Dayan03/Qwen3.5-2B-entrevista-GGUF"
+ARCHIVO="Qwen3.5-2B-entrevista-Q8_0.gguf"
+SHA256="6db3789f79224b02154927e64f916236cd07d127db9260c2f0acec24e05cd30a"
 PUERTO="${PUERTO:-8089}"
 HILOS="${HILOS:-4}"
 AQUI="$(cd "$(dirname "$0")" && pwd)"
@@ -53,16 +57,17 @@ if [ -z "$NLBENCH_LLM" ]; then
   command -v llama-server >/dev/null ||
     falta llama-server "Descarga llama.cpp de https://github.com/ggml-org/llama.cpp/releases y pon su carpeta en el PATH."
   NLBENCH_LLM="http://127.0.0.1:$PUERTO"
-  echo "Arrancando el modelo $MODELO (la primera vez lo descarga: unos 2 GB)..."
-  llama-server -hf "$MODELO" -c 8192 -t "$HILOS" --parallel 1 \
+  MODELO="${MODELO:-$(python3 "$AQUI/descargar_modelo.py" "$REPOSITORIO" "$ARCHIVO" "$SHA256" "$CACHE")}"
+  echo "Arrancando el modelo..."
+  llama-server -m "$MODELO" -c 8192 -t "$HILOS" --parallel 1 \
     --host 127.0.0.1 --port "$PUERTO" >"$CACHE/servidor.log" 2>&1 &
   SERVIDOR=$!
   trap 'kill $SERVIDOR 2>/dev/null' EXIT INT TERM
-  # Espera hasta una hora (la descarga puede tardar), avisando cada minuto.
+  # Espera a que cargue (unos segundos; hasta 10 minutos en una maquina lenta).
   python3 - "$NLBENCH_LLM" "$SERVIDOR" <<'PY' || { echo "El modelo no arranco; mira $CACHE/servidor.log" >&2; exit 1; }
 import os, sys, time, urllib.request
 base, pid = sys.argv[1], int(sys.argv[2])
-for i in range(3600):
+for i in range(600):
     try:
         with urllib.request.urlopen(base + '/health', timeout=5) as r:
             if r.status == 200:
