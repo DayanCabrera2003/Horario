@@ -492,6 +492,24 @@ La marca pasa-del-tope tiene severidad grave, que no es una de las tres.
 Son :INFORMATIVA, :ADVERTENCIA y :PROBLEMA.
 ```
 
+**En el REPL**, un error de la descripción abre el depurador de SBCL. Se ve
+así:
+
+```
+debugger invoked on a SITUACION.ANALISIS:SITUACION-INVALIDA ...:
+  La descripcion tiene 1 problema:
+  - El campo profesores.total: la coleccion profesores no tiene un campo tutoria.
+Tiene: nombre, categoria, clases, tutorias, total.
+...
+restarts (invokable by number or by possibly-abbreviated name):
+  0: [ABORT] Exit debugger, returning to top level.
+0]
+```
+
+El mensaje es el del análisis. Para salir del depurador se escribe el número
+de la opción `ABORT`, aquí `0`, y se vuelve al `*`. Luego se corrige el
+archivo y se vuelve a cargar con `(load ...)`.
+
 El análisis también rechaza las referencias a tablas que no existen, los
 campos que se calculan en círculo y las rejillas cuyas casillas no
 corresponden a una sola fila. La lista completa está en la sección 6 de la
