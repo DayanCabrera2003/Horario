@@ -22,7 +22,7 @@
 #   HILOS        hilos de CPU para el modelo (por defecto 4)
 set -e
 
-MODELO="${MODELO:-__MODELO__}"
+MODELO="${MODELO:-Dayan03/Qwen3.5-2B-entrevista-GGUF:Q8_0}"
 PUERTO="${PUERTO:-8089}"
 HILOS="${HILOS:-4}"
 AQUI="$(cd "$(dirname "$0")" && pwd)"
