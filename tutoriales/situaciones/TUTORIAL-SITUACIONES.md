@@ -19,48 +19,71 @@ horas.
 
 Los archivos `leccion-N.lisp` y el guion `generar.sh` están en la carpeta
 `tutoriales/situaciones/` del repositorio, junto a este PDF, y también
-completos en el apéndice del final. Los seis se probaron el 3 de noviembre de 2026 contra `Horario` en `main`
-(`f0962e6`): generan sin errores, y las lecciones 3 y 5 se comprobaron además
-con los verificadores del repositorio. LibreOffice recalculó el libro, Node
-ejecutó la página y se leyó el texto, y los tres coinciden con el evaluador
-del núcleo.
+completos en el apéndice del final. Se probaron el 3 de noviembre de 2026
+contra `Horario` en `main` (`f0962e6`): generan sin errores, y las lecciones
+3 y 5 se comprobaron además con los verificadores del repositorio.
+LibreOffice recalculó el libro, Node ejecutó la página y se leyó el texto, y
+los tres coinciden con el evaluador del núcleo. Los pasos para arrancar y
+exportar desde SBCL se probaron el 4 de diciembre de 2026 en un clon nuevo
+(`80c0ff1`).
+
+La lección 1 recorre el camino completo, de abrir SBCL a tener los archivos
+terminados. Las demás lecciones solo cambian la descripción: se cargan y se
+exportan igual.
 
 ## Lo que hace falta
 
 - **SBCL** (Common Lisp). No hace falta Quicklisp.
 - **Python 3 con openpyxl** (`pip install openpyxl`), para convertir el plano del
   libro en un `.xlsx` de verdad.
-- El repositorio `Horario` clonado, en cualquier carpeta. El guion encuentra
-  el resto del repositorio solo.
-
-## El guion `generar.sh`
-
-Se usa igual en todas las lecciones, desde `tutoriales/situaciones/`:
-
-```sh
-cd Horario/tutoriales/situaciones
-./generar.sh leccion-1.lisp carga datos-de-carga
-```
-
-Los tres argumentos son el archivo, el nombre de la situación (lo que va
-después de `defsituacion`) y el nombre de los datos (lo que va después de
-`defparameter`). Deja en `./salida/` tres archivos:
-
-| Archivo | Qué es |
-|---|---|
-| `carga.xlsx` | El libro: fórmulas vivas, desplegables, colores, celdas protegidas |
-| `carga.html` | La página: se escribe en una casilla y todo se recalcula |
-| `carga.txt` | El mismo contenido sin nada vivo, para leer en la terminal |
-
-Por la pantalla salen además los **informes de conformidad**, uno por salida.
-Dicen qué pudo hacer cada una tal cual (`cumple`), qué imitó (`emula`), qué
-hizo a medias (`degrada`) y qué no pudo hacer (`rechaza`). El texto, por
-ejemplo, "degrada" la entrada, porque un `.txt` no se puede editar.
-
-Si la descripción tiene un error, el guion escribe solo el mensaje y no genera
-nada (lección 6).
+- El repositorio `Horario` clonado, en cualquier carpeta.
 
 # Lección 1: una tabla con datos fijos
+
+Esta lección tiene tres pasos: poner el sistema en marcha, escribir la
+descripción y exportarla. Los pasos 1 y 3 son iguales en todas las lecciones.
+
+## Paso 1: poner el sistema en marcha
+
+Abre una terminal **en la carpeta del repositorio** y arranca SBCL desde ahí:
+
+```sh
+cd Horario
+sbcl
+```
+
+Trabajar desde esa carpeta importa porque las rutas de los pasos siguientes,
+como `tutoriales/...` y `salida/...`, se leen a partir de ella.
+
+En el prompt de SBCL (`*`) se escriben tres cosas, una vez por sesión:
+
+```lisp
+;; 1. Cargar ASDF, el sistema de construccion de Common Lisp.
+(require :asdf)
+
+;; 2. Decirle a ASDF donde esta el repositorio: la carpeta actual.
+(push (uiop:getcwd) asdf:*central-registry*)
+
+;; 3. Cargar el lenguaje, el analisis y las tres salidas.
+(asdf:load-system :situacion/demostracion)
+```
+
+La tercera línea compila todo la primera vez y tarda un poco. Saca muchas
+líneas que empiezan por `;` y algún `STYLE-WARNING`, y eso es normal. Las
+siguientes veces usa lo ya compilado y tarda un par de segundos. Termina
+cuando vuelve a salir el `*` y la última respuesta es `T`.
+
+`situacion/demostracion` carga lo necesario de una vez: el lenguaje
+(`defsituacion`, `campo`...), el análisis que revisa la descripción y las tres
+salidas (texto, página web y libro de Excel). Los sistemas sueltos están en
+`situacion.asd`, en la raíz del repositorio.
+
+Si usas Emacs con SLIME o Sly, lo único que cambia es la carpeta: el Lisp
+arranca donde arranque Emacs. Antes del paso 2, ve a la carpeta del
+repositorio con `,cd` en el REPL, o pon en el paso 2 la ruta completa:
+`(push #p"/ruta/a/Horario/" asdf:*central-registry*)`.
+
+## Paso 2: la descripción
 
 ```lisp
 (in-package #:situacion.casos)
@@ -113,6 +136,131 @@ Profesores del departamento
 ```
 
 La columna `Estado` sale vacía. Se llena en la lección 3.
+
+## Paso 3: cargarla y exportarla
+
+Para usar la descripción hay que cargar su archivo y pasar al paquete
+`situacion.casos`, donde quedan `carga` y `datos-de-carga`:
+
+```lisp
+(load "tutoriales/situaciones/leccion-1.lisp")
+(in-package #:situacion.casos)
+```
+
+El prompt sigue siendo `*`. Antes de exportar conviene pedir la revisión:
+
+```lisp
+(analisis:analizar carga)
+```
+
+Si la descripción está bien, responde con la situación (`#<SITUACION...>`) y
+`NIL`, que quiere decir "ningún problema". Si tiene un error, lo dice en
+palabras (lección 6).
+
+Ahora se exporta. Cada salida es una **arquitectura**, y todas se usan igual:
+`protocolo:materializar` recibe la arquitectura, la situación, los datos y el
+archivo donde escribir.
+
+```lisp
+;; La carpeta de salida, por si no existe.
+(ensure-directories-exist "salida/")
+
+;; Texto: un .txt para leer en la terminal.
+(protocolo:materializar (situacion.texto:hacer-texto)
+                        carga datos-de-carga "salida/carga.txt")
+
+;; Pagina web: un .html que se abre con el navegador.
+(protocolo:materializar (situacion.web:hacer-web)
+                        carga datos-de-carga "salida/carga.html")
+
+;; Excel, primera mitad: el plano del libro, en JSON.
+(protocolo:materializar (situacion.excel:hacer-excel)
+                        carga datos-de-carga "salida/carga-plano.json")
+```
+
+**El Excel se hace en dos pasos.** El Lisp no escribe el `.xlsx` directamente.
+Escribe un **plano**, un JSON que dice qué va en cada celda: fórmulas,
+desplegables, colores y protección. Un programa en Python lo convierte en el
+libro. Desde **otra terminal**, también en la carpeta `Horario`:
+
+```sh
+python3 materializador/materializar.py salida/carga-plano.json salida/carga.xlsx
+```
+
+También se puede llamar desde el mismo SBCL, sin cambiar de terminal:
+
+```lisp
+(uiop:run-program '("python3" "materializador/materializar.py"
+                    "salida/carga-plano.json" "salida/carga.xlsx")
+                  :output t :error-output t)
+```
+
+En los dos casos responde `Escrito salida/carga.xlsx`. Hace falta openpyxl
+(ver "Lo que hace falta").
+
+Al final quedan en `Horario/salida/`:
+
+| Archivo | Qué es |
+|---|---|
+| `carga.txt` | El contenido sin nada vivo, para leer en la terminal |
+| `carga.html` | La página: se escribe en una casilla y todo se recalcula |
+| `carga.xlsx` | El libro: fórmulas vivas, desplegables, colores, celdas protegidas |
+| `carga-plano.json` | El plano del libro. Ya no hace falta y se puede borrar |
+
+**El informe de conformidad.** `materializar` devuelve dos cosas: dónde
+escribió y un informe que dice qué pudo hacer esa salida tal cual (`cumple`),
+qué imitó (`emula`), qué hizo a medias (`degrada`) y qué no pudo hacer
+(`rechaza`). En el REPL el informe sale en crudo. Para leerlo en tabla:
+
+```lisp
+(protocolo:escribir-informe
+  (nth-value 1 (protocolo:materializar (situacion.texto:hacer-texto)
+                                       carga datos-de-carga "salida/carga.txt")))
+```
+
+```
+Informe de conformidad        Arquitectura: texto
+--------------------------------------------------------------------
+  degrada  con-entrada                  se escribe el valor actual; el documento no es editable
+  ...
+```
+
+El texto, por ejemplo, "degrada" la entrada, porque un `.txt` no se puede
+editar.
+
+**Para la lección siguiente** no hace falta salir de SBCL ni repetir el
+paso 1. Se escribe `(load ...)` con el archivo nuevo y se exporta igual. Si se
+corrige un archivo, basta con volver a cargarlo.
+
+## El atajo: todo de una vez
+
+Cuando ya se entiende cada paso, hay dos atajos.
+
+Desde SBCL, una sola llamada hace el análisis, las tres salidas y los
+informes. El último argumento es el nombre que llevan los archivos:
+
+```lisp
+(situacion.demostracion:generar carga datos-de-carga "carga")
+```
+
+Deja en `salida/` el texto, la página y el plano, y además unos
+`carga-esperado.json`, `carga-cruces.json` y `carga-vistas.json`, que usan los
+verificadores del repositorio y se pueden ignorar. El `.xlsx` se sigue
+sacando con Python, igual que arriba.
+
+Desde la terminal, sin abrir SBCL, el guion `generar.sh` hace los pasos 1 y 3
+completos, Python incluido, y borra los archivos intermedios:
+
+```sh
+cd Horario/tutoriales/situaciones
+./generar.sh leccion-1.lisp carga datos-de-carga
+```
+
+Los tres argumentos son el archivo, el nombre de la situación (lo que va
+después de `defsituacion`) y el nombre de los datos (lo que va después de
+`defparameter`). Deja `carga.txt`, `carga.html` y `carga.xlsx` en `./salida/`,
+dentro de la carpeta desde donde se llama, y escribe en pantalla los informes.
+Si la descripción tiene un error, escribe solo el mensaje y no genera nada.
 
 # Lección 2: lo que escribe el usuario y lo que se calcula solo
 
@@ -344,6 +492,24 @@ La marca pasa-del-tope tiene severidad grave, que no es una de las tres.
 Son :INFORMATIVA, :ADVERTENCIA y :PROBLEMA.
 ```
 
+**En el REPL**, un error de la descripción abre el depurador de SBCL. Se ve
+así:
+
+```
+debugger invoked on a SITUACION.ANALISIS:SITUACION-INVALIDA ...:
+  La descripcion tiene 1 problema:
+  - El campo profesores.total: la coleccion profesores no tiene un campo tutoria.
+Tiene: nombre, categoria, clases, tutorias, total.
+...
+restarts (invokable by number or by possibly-abbreviated name):
+  0: [ABORT] Exit debugger, returning to top level.
+0]
+```
+
+El mensaje es el del análisis. Para salir del depurador se escribe el número
+de la opción `ABORT`, aquí `0`, y se vuelve al `*`. Luego se corrige el
+archivo y se vuelve a cargar con `(load ...)`.
+
 El análisis también rechaza las referencias a tablas que no existen, los
 campos que se calculan en círculo y las rejillas cuyas casillas no
 corresponden a una sola fila. La lista completa está en la sección 6 de la
@@ -378,6 +544,26 @@ guía del lenguaje.
 
 (defparameter DATOS
   (datos (list "tabla" (fila "campo" valor ...) ...)))
+```
+
+Y para usarla, desde SBCL arrancado en la carpeta `Horario`:
+
+```lisp
+(require :asdf)                                   ; una vez por sesion
+(push (uiop:getcwd) asdf:*central-registry*)
+(asdf:load-system :situacion/demostracion)
+
+(load "ARCHIVO.lisp")                             ; cada vez que cambie
+(in-package #:situacion.casos)
+(analisis:analizar NOMBRE)
+(ensure-directories-exist "salida/")
+(protocolo:materializar (situacion.texto:hacer-texto) NOMBRE DATOS "salida/NOMBRE.txt")
+(protocolo:materializar (situacion.web:hacer-web)     NOMBRE DATOS "salida/NOMBRE.html")
+(protocolo:materializar (situacion.excel:hacer-excel) NOMBRE DATOS "salida/NOMBRE-plano.json")
+```
+
+```sh
+python3 materializador/materializar.py salida/NOMBRE-plano.json salida/NOMBRE.xlsx
 ```
 
 | Expresión | Qué hace |
