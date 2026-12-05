@@ -17,6 +17,9 @@ Por dónde empezar:
   que produce, ya generados para abrirlos sin instalar nada.
 - **[`tutoriales/`](tutoriales/README.md)** — dos tutoriales por lecciones:
   describir una situación propia, y añadir una arquitectura de salida propia.
+- **[`entrevista/`](#pruébalo-con-tus-palabras-la-entrevista)** — contar una
+  situación en español y que un modelo pequeño, con preguntas en palabras
+  llanas, la escriba en el lenguaje.
 
 ## Pruébalo
 
@@ -42,6 +45,56 @@ xdg-open salida/defensas-de-tesis.html     # escribe un estudiante y mira
 xdg-open salida/departamento.xlsx          # reparte la carga y mira la cobertura
 xdg-open salida/horario-saul.html          # el horario real del Saul Delgado
 ```
+
+## Pruébalo con tus palabras: la entrevista
+
+En vez de escribir la descripción en el lenguaje, se cuenta la situación en
+español y un modelo pequeño la escribe. El modelo no decide nada solo: el
+programa le hace preguntas cerradas (qué listas hay, qué datos tiene cada una,
+cuáles se escriben y cuáles se calculan) y le enseña a la persona lo que
+entendió para que lo corrija. Al final sale lo mismo que con una descripción
+escrita a mano: el Excel, la página web y el texto.
+
+El modelo es Qwen3.5-2B ajustado para estas preguntas, publicado en
+[Hugging Face](https://huggingface.co/Dayan03/Qwen3.5-2B-entrevista-GGUF). Corre sin GPU, con unos 3 GB de RAM; se descarga
+solo la primera vez (unos 2 GB).
+
+**Hace falta**, además de SBCL y Python con openpyxl, el servidor de
+[llama.cpp](https://github.com/ggml-org/llama.cpp/releases). En esa página,
+las publicaciones con número (`b13000`, por ejemplo) traen los programas ya
+compilados: en Linux sin tarjeta gráfica es el archivo
+`llama-bNNNNN-bin-ubuntu-x64.tar.gz`. Se descomprime y su carpeta se pone en
+el `PATH` (en macOS también vale `brew install llama.cpp`). Hay que poder
+ejecutar `llama-server --version`.
+
+```sh
+cd entrevista
+./probar.sh                        # escribes la situación en la terminal
+./probar.sh ejemplos/perros.txt    # o usas una de las de ejemplo
+```
+
+Cómo se contesta:
+
+- **Enter** sin escribir nada es "está bien así" (o "no sé", si se pregunta
+  algo).
+- Para quitar algo de una lista se escriben sus números, separados por comas.
+- Los cálculos y los avisos no se preguntan con fórmulas sino con un ejemplo
+  de datos inventados: "para un paseo de un perro grande saldría 150, ¿es
+  así?". Se contesta **s**, **n** o Enter.
+
+**Lo que no queda claro no se inventa.** Si un cálculo no se confirma con un
+ejemplo, pasa a ser una columna que se rellena a mano; si es un aviso, no se
+pone. Al terminar, la entrevista dice qué quedó así.
+
+Los resultados quedan en `entrevista/resultado/`: la descripción en el
+lenguaje (`.lisp`), la conversación entera (`.json`) y, en `salida/`, el
+`.xlsx`, el `.html` y el `.txt`, con filas libres para escribir los datos.
+
+Es un modelo de 2.000 millones de parámetros: entiende bien qué listas y qué
+datos hay, y se equivoca más con los cálculos y los avisos, que es justo
+donde pregunta con ejemplos. Una entrevista tarda unos 15 a 20 minutos en
+un ordenador sin GPU con 4 núcleos (medido en Kaggle); la primera vez se suma
+la descarga del modelo.
 
 ## Los comandos
 
@@ -87,6 +140,8 @@ demostracion/      el guion que genera todo
 materializador/    Python y Node: plano a .xlsx, los verificadores (libro,
                    texto, calculo y dibujo de la pagina) y las sondas de uso
 ejemplos/          indice de las descripciones, con sus resultados ya generados
+entrevista/        la entrevista: de una situacion contada en espanol a una
+                   descripcion en el lenguaje, con un modelo pequeno
 exploracion/       experimentos: cinco dominios ajenos y el primer Saul Delgado
 ```
 
