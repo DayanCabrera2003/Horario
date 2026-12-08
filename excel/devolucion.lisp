@@ -13,8 +13,8 @@
 ;;;;   - el formato, la version, la situacion y la huella, que se copian tal
 ;;;;     cual al archivo de datos;
 ;;;;   - de cada coleccion que viaja: su hoja, la primera fila, cuantas filas
-;;;;     trae, cuantas caben (con la reserva), si crece, su orden y, de cada
-;;;;     campo que viaja, su columna, su tipo y su rol;
+;;;;     trae, cuantas caben (con la reserva), si crece, su orden, su clave
+;;;;     y, de cada campo que viaja, su columna, su tipo y su rol;
 ;;;;   - de cada campo que se escribe en una rejilla de entrada
 ;;;;     (excel/rejilla-de-entrada.lisp), la casilla de cada fila: en la hoja
 ;;;;     de datos esa columna es una formula que copia la casilla, y el dato
@@ -74,6 +74,7 @@
           (cons "capacidad" (capacidad hoja))
           (cons "crece" (if (eq (nucleo:crecimiento coleccion) :crece) t :false))
           (cons "orden" (lista (mapcar #'protocolo:nombre-de-dato (nucleo:orden coleccion))))
+          (cons "clave" (lista (mapcar #'protocolo:nombre-de-dato (nucleo:clave coleccion))))
           (cons "campos" (lista (mapcar (lambda (campo) (campo-a-devolver plan hoja campo))
                                         (protocolo:campos-que-viajan coleccion)))))))
 
