@@ -221,7 +221,8 @@
                (:file "escapes")
                (:file "guardias")
                (:file "pedidos")
-               (:file "tribunales")))
+               (:file "tribunales")
+               (:file "dos-vistas")))
 
 (defsystem "situacion/demostracion"
   :description "Genera los artefactos de las tres arquitecturas a partir de

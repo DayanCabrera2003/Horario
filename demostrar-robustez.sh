@@ -50,6 +50,10 @@ if arrancar_navegador; then
     node materializador/verificar-dom.js "$PUERTO_NAVEGADOR" "salida/$f.html" \
          "salida/$f-esperado.json" "salida/$f-vistas.json" "salida/$f-cruces.json" || fallos=1
     node materializador/sonda-foco.js "$PUERTO_NAVEGADOR" "salida/$f.html" || fallos=1
+    # Solo deja escribir en las tablas donde deja escribir el libro: las
+    # demas vistas de lista de una coleccion son de solo lectura.
+    node materializador/sonda-solo-lectura.js "$PUERTO_NAVEGADOR" "salida/$f.html" \
+         "salida/$f-plano.json" || fallos=1
     # Si el caso declara una fila nueva, se anade en la pagina y la coleccion
     # tiene que quedar reordenada y recalculada como dice el evaluador.
     if [ -f "salida/$f-fila-nueva.json" ]; then

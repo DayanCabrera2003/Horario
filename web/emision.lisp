@@ -343,28 +343,37 @@
 
    El rol de campo decide aqui exactamente lo mismo que en la hoja de
    calculo, con otra realizacion: de entrada es un control, derivado es texto
-   de solo lectura, fijo es texto. Un solo hecho del dominio, dos destinos."
+   de solo lectura, fijo es texto. Un solo hecho del dominio, dos destinos.
+
+   Y como en la hoja de calculo, una coleccion se edita en una sola tabla:
+   la de su vista de datos (NUCLEO:VISTA-DE-DATOS). Cada otra vista de lista
+   de la misma coleccion es de solo lectura (soloLectura), como su hoja
+   derivada (excel/vistas.lisp). La tabla de una coleccion sin vista de
+   lista es su tabla de datos."
   (let* ((situacion (situacion plan))
          (tablas (append
                   (mapcar (lambda (v)
                             (list (nucleo:nombre v) (nucleo:etiqueta v)
                                   (nucleo:coleccion-llamada situacion (nucleo:fuente v))
-                                  (nucleo:agrupacion v)))
+                                  (nucleo:agrupacion v)
+                                  (not (eq v (nucleo:vista-de-datos situacion
+                                                                    (nucleo:fuente v))))))
                           (nucleo:vistas-de-lista situacion))
-                  (mapcar (lambda (c) (list nil (nucleo:etiqueta c) c nil))
+                  (mapcar (lambda (c) (list nil (nucleo:etiqueta c) c nil nil))
                           (nucleo:colecciones-sin-vista-de-lista situacion))))
          (cruzadas (remove-if-not #'nucleo:cruzada-p (nucleo:vistas situacion))))
     ;; Una tabla por vista de lista, y una por coleccion que ninguna presenta
     ;; (nucleo/tablas.lisp). Antes habia una por coleccion, y dos vistas de
     ;; la misma coleccion salian como una sola tabla.
     (format flujo "~%const TABLAS = [~%~{~a~^,~%~}~%];~%"
-            (loop for (vista titulo coleccion agrupacion) in tablas
-                  collect (format nil "  {id: ~/situacion.web::js/, vista: ~/situacion.web::js/, titulo: ~/situacion.web::js/, coleccion: ~/situacion.web::js/, crece: ~a, agrupa: ~a, columnaEstado: ~/situacion.web::js/, campos: [~{~a~^, ~}]}"
+            (loop for (vista titulo coleccion agrupacion solo-lectura) in tablas
+                  collect (format nil "  {id: ~/situacion.web::js/, vista: ~/situacion.web::js/, titulo: ~/situacion.web::js/, coleccion: ~/situacion.web::js/, crece: ~a, soloLectura: ~a, agrupa: ~a, columnaEstado: ~/situacion.web::js/, campos: [~{~a~^, ~}]}"
                                   (format nil "t-~a" (nombre-js (or vista (nucleo:nombre coleccion))))
                                   (nombre-js (or vista (nucleo:nombre coleccion)))
                                   titulo
                                   (nombre-js (nucleo:nombre coleccion))
                                   (if (eq (nucleo:crecimiento coleccion) :crece) "true" "false")
+                                  (if solo-lectura "true" "false")
                                   (if agrupacion
                                       (format nil "~/situacion.web::js/" (nombre-js agrupacion))
                                       "null")

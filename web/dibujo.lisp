@@ -374,8 +374,12 @@ function dibujarTabla(tabla, contenedor){
     for (const c of tabla.campos) {
       // El rol decide que se dibuja: de entrada es un control; fijo, texto,
       // salvo en una fila que el usuario anadio, donde lo escribe el; y
-      // derivado, texto que se pone al dia.
-      const escribible = c.rol === 'entrada' || (c.rol === 'fijo' && fila.__nueva);
+      // derivado, texto que se pone al dia. Todo eso solo en la tabla de
+      // datos de la coleccion: en una vista de solo lectura (cada otra vista
+      // de lista, como su hoja derivada en el libro) toda celda es texto que
+      // se pone al dia, tambien la de una fila anadida.
+      const escribible = !tabla.soloLectura && (c.rol === 'entrada' ||
+                                                (c.rol === 'fijo' && fila.__nueva));
       let td;
       if (escribible) {
         td = controlDe(tabla.coleccion, c, fila,
@@ -413,8 +417,9 @@ function dibujarTabla(tabla, contenedor){
 
   // Crecer es nativo aqui: un boton. La fila nueva lleva controles para sus
   // campos fijos y de entrada: en una coleccion que crece, fijo quiere decir
-  // que lo escribe quien crea la fila.
-  if (tabla.crece) {
+  // que lo escribe quien crea la fila. Las filas se anaden en la tabla de
+  // datos; una vista de solo lectura las ensena, pero no lleva el boton.
+  if (tabla.crece && !tabla.soloLectura) {
     const boton = document.createElement('button');
     boton.textContent = '+ Añadir fila';
     boton.addEventListener('click', () => {
