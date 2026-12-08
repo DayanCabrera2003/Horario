@@ -196,3 +196,15 @@
   (let ((mensaje (error-del-analisis (con-coleccion-de-notas '(vista lista :de nota)))))
     (comprobar (dice-todo-p mensaje "vista lista" ":de nota" "quisiste decir notas?")
                "el mensaje tiene que sugerir notas: ~a" mensaje)))
+
+;;; ---------------------------------------------------------------------
+;;; Nombres repetidos
+;;; ---------------------------------------------------------------------
+
+(definir-prueba error-de-vista-repetida
+    "Errores: dos vistas con el mismo nombre son un error que dice que cambiar"
+  (let ((mensaje (error-del-analisis (con-coleccion-de-notas
+                                      '(vista lista :de notas)
+                                      '(vista lista :de notas :entrada t)))))
+    (comprobar (dice-todo-p mensaje "2 vistas llamadas lista" "cambiale el nombre")
+               "el mensaje tiene que decir que vista se repite y que hacer: ~a" mensaje)))

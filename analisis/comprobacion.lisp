@@ -472,6 +472,7 @@
       (comprobar-ciclos c))
     (dolist (m (nucleo:marcas situacion)) (comprobar-marca m situacion))
     (dolist (v (nucleo:vistas situacion)) (comprobar-vista v situacion))
+    (comprobar-nombres-repetidos situacion)
     (unless (nucleo:colecciones situacion)
       (anotar :error "La situacion no declara ninguna coleccion."))))
 
