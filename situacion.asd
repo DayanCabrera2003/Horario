@@ -252,4 +252,5 @@
   :components ((:file "demostracion")
                (:file "cruces")
                (:file "vistas")
-               (:file "portabilidad")))
+               (:file "portabilidad")
+               (:file "esquema")))

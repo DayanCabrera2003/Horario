@@ -17,7 +17,8 @@
 (defpackage #:situacion.demostracion
   (:use #:common-lisp)
   (:export #:generar #:generar-todo #:generar-casos
-           #:preparar-portabilidad #:regenerar-portabilidad))
+           #:preparar-portabilidad #:regenerar-portabilidad
+           #:escribir-esquema-de-datos))
 
 (in-package #:situacion.demostracion)
 

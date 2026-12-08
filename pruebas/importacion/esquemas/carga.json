@@ -1,0 +1,99 @@
+{
+  "formato": "datos-de-situacion",
+  "version": 1,
+  "situacion": "carga",
+  "huella": "99b16d40",
+  "parametros": [
+    {
+      "nombre": "tope",
+      "etiqueta": "Tope de horas",
+      "tipo": "entero",
+      "valor": 18
+    }
+  ],
+  "colecciones": [
+    {
+      "nombre": "profesores",
+      "etiqueta": "Profesores",
+      "clave": [
+        "nombre"
+      ],
+      "crece": false,
+      "campos": [
+        {
+          "nombre": "nombre",
+          "etiqueta": "Profesor",
+          "tipo": "texto",
+          "rol": "fijo"
+        },
+        {
+          "nombre": "categoria",
+          "etiqueta": "Categoria",
+          "tipo": "texto",
+          "rol": "fijo"
+        },
+        {
+          "nombre": "tutorias",
+          "etiqueta": "Horas de tutoria",
+          "tipo": "entero",
+          "rol": "entrada"
+        }
+      ],
+      "derivados": [
+        {
+          "nombre": "clases",
+          "etiqueta": "Horas de clase"
+        },
+        {
+          "nombre": "grupos",
+          "etiqueta": "Grupos"
+        },
+        {
+          "nombre": "total",
+          "etiqueta": "Total"
+        }
+      ]
+    },
+    {
+      "nombre": "asignaciones",
+      "etiqueta": "Asignaciones",
+      "clave": [
+        "asignatura",
+        "grupo"
+      ],
+      "crece": true,
+      "campos": [
+        {
+          "nombre": "asignatura",
+          "etiqueta": "Asignatura",
+          "tipo": "texto",
+          "rol": "fijo"
+        },
+        {
+          "nombre": "grupo",
+          "etiqueta": "Grupo",
+          "tipo": "texto",
+          "rol": "fijo"
+        },
+        {
+          "nombre": "horas",
+          "etiqueta": "Horas",
+          "tipo": "entero",
+          "rol": "fijo"
+        },
+        {
+          "nombre": "profesor",
+          "etiqueta": "Profesor",
+          "tipo": "texto",
+          "rol": "entrada"
+        }
+      ],
+      "derivados": [
+        {
+          "nombre": "categoria",
+          "etiqueta": "Categoria del profesor"
+        }
+      ]
+    }
+  ]
+}

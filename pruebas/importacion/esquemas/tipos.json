@@ -1,0 +1,29 @@
+{
+  "formato": "datos-de-situacion",
+  "version": 1,
+  "situacion": "reservas",
+  "huella": "0a1b2c3d",
+  "parametros": [
+    {"nombre": "hoy", "etiqueta": "Fecha de hoy", "tipo": "fecha", "valor": "2026-10-17"},
+    {"nombre": "margen", "etiqueta": "Margen de coste", "tipo": "numero", "valor": 1.5}
+  ],
+  "colecciones": [
+    {
+      "nombre": "reservas",
+      "etiqueta": "Reservas de salas",
+      "clave": ["dia", "hora", "sala"],
+      "crece": true,
+      "campos": [
+        {"nombre": "dia", "etiqueta": "Día", "tipo": "fecha", "rol": "fijo"},
+        {"nombre": "hora", "etiqueta": "Hora", "tipo": "hora", "rol": "fijo"},
+        {"nombre": "sala", "etiqueta": "Sala", "tipo": "texto", "rol": "fijo"},
+        {"nombre": "asistentes", "etiqueta": "Asistentes", "tipo": "entero", "rol": "entrada"},
+        {"nombre": "coste", "etiqueta": "Coste por persona", "tipo": "numero", "rol": "entrada"},
+        {"nombre": "confirmada", "etiqueta": "¿Confirmada?", "tipo": "booleano", "rol": "entrada"}
+      ],
+      "derivados": [
+        {"nombre": "total", "etiqueta": "Coste total"}
+      ]
+    }
+  ]
+}

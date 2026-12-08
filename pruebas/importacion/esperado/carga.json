@@ -1,0 +1,60 @@
+{
+  "formato": "datos-de-situacion",
+  "version": 1,
+  "situacion": "carga",
+  "huella": "99b16d40",
+  "parametros": {
+    "tope": 18
+  },
+  "colecciones": {
+    "profesores": [
+      {
+        "nombre": "Rosa Perez",
+        "categoria": "Titular",
+        "tutorias": 4
+      },
+      {
+        "nombre": "Julio Diaz",
+        "categoria": "Auxiliar",
+        "tutorias": 6
+      },
+      {
+        "nombre": "Marta Gil",
+        "categoria": "Asistente",
+        "tutorias": null
+      }
+    ],
+    "asignaciones": [
+      {
+        "asignatura": "Algebra",
+        "grupo": "C111",
+        "horas": 6,
+        "profesor": "Rosa Perez"
+      },
+      {
+        "asignatura": "Algebra",
+        "grupo": "C112",
+        "horas": 6,
+        "profesor": "Julio Diaz"
+      },
+      {
+        "asignatura": "Analisis",
+        "grupo": "C111",
+        "horas": 8,
+        "profesor": "Julio Diaz"
+      },
+      {
+        "asignatura": "Analisis",
+        "grupo": "C112",
+        "horas": 8,
+        "profesor": "Marta Gil"
+      },
+      {
+        "asignatura": "Logica",
+        "grupo": "C111",
+        "horas": 4,
+        "profesor": null
+      }
+    ]
+  }
+}
