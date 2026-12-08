@@ -83,6 +83,7 @@
   :pathname "analisis/"
   :serial t
   :components ((:file "paquete")
+               (:file "pistas")
                (:file "comprobacion")))
 
 ;;; Las pruebas dependen de todo, y no al reves.

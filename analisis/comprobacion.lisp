@@ -64,15 +64,18 @@
                           Las variables ligadas aqui son: ~{~(~a~)~^, ~}."
                   contexto v (mapcar #'car (nucleo:ligaduras ambito))))
          ((null (nucleo:campo-llamado coleccion (nucleo:campo expresion)))
-          (anotar :error "~a: la coleccion ~(~a~) no tiene un campo ~(~a~).~@
+          (anotar :error "~a: la coleccion ~(~a~) no tiene un campo ~(~a~).~a~@
                           Tiene: ~{~(~a~)~^, ~}."
                   contexto (nucleo:nombre coleccion) (nucleo:campo expresion)
-                  (mapcar #'nucleo:nombre (nucleo:campos coleccion)))))))
+                  (quisiste-decir (nucleo:campo expresion) (nombres-de (nucleo:campos coleccion)))
+                  (nombres-de (nucleo:campos coleccion)))))))
 
     (nucleo:ref-parametro
      (unless (nucleo:parametro-llamado situacion (nucleo:nombre expresion))
-       (anotar :error "~a: no hay ningun parametro llamado ~(~a~)."
-               contexto (nucleo:nombre expresion))))
+       (anotar :error "~a: no hay ningun parametro llamado ~(~a~).~a"
+               contexto (nucleo:nombre expresion)
+               (quisiste-decir (nucleo:nombre expresion)
+                               (nombres-de (nucleo:parametros situacion))))))
 
     (nucleo:vecino
      (let ((coleccion (nucleo:coleccion-de-variable ambito (nucleo:variable expresion))))
@@ -110,8 +113,11 @@
      (let* ((nombre-coleccion (nucleo:coleccion expresion))
             (coleccion (nucleo:coleccion-llamada situacion nombre-coleccion)))
        (if (null coleccion)
-           (anotar :error "~a: no hay ninguna coleccion llamada ~(~a~)."
-                   contexto nombre-coleccion)
+           (anotar :error "~a: no hay ninguna coleccion llamada ~(~a~).~a~@
+                           Las colecciones son: ~{~(~a~)~^, ~}."
+                   contexto nombre-coleccion
+                   (quisiste-decir nombre-coleccion (nombres-de (nucleo:colecciones situacion)))
+                   (nombres-de (nucleo:colecciones situacion)))
            (let ((interno (if (nucleo:variable expresion)
                               (nucleo:ambito-extendido ambito
                                                        (nucleo:variable expresion)
@@ -122,8 +128,12 @@
              (when (and (typep expresion '(or nucleo:agregado nucleo:conjunto))
                         (nucleo:campo expresion)
                         (null (nucleo:campo-llamado coleccion (nucleo:campo expresion))))
-               (anotar :error "~a: la coleccion ~(~a~) no tiene un campo ~(~a~)."
-                       contexto nombre-coleccion (nucleo:campo expresion)))
+               (anotar :error "~a: la coleccion ~(~a~) no tiene un campo ~(~a~).~a~@
+                               Tiene: ~{~(~a~)~^, ~}."
+                       contexto nombre-coleccion (nucleo:campo expresion)
+                       (quisiste-decir (nucleo:campo expresion)
+                                       (nombres-de (nucleo:campos coleccion)))
+                       (nombres-de (nucleo:campos coleccion))))
              (when (typep expresion 'nucleo:existe)
                (let ((d (nucleo:distinta-de expresion)))
                  (when (and d (not (nucleo:variable-ligada-p ambito d)))
@@ -228,12 +238,19 @@
     ;; La clave y el orden tienen que existir.
     (dolist (c (nucleo:clave coleccion))
       (unless (nucleo:campo-llamado coleccion c)
-        (anotar :error "La clave de ~(~a~) menciona un campo ~(~a~) que no existe."
-                (nucleo:nombre coleccion) c)))
+        (anotar :error "La clave de ~(~a~) menciona un campo ~(~a~) que no existe.~a~@
+                        La clave se escribe con los nombres de los campos de la coleccion:~@
+                        ~(~{~a~^, ~}~)."
+                (nucleo:nombre coleccion) c
+                (quisiste-decir c (nombres-de (nucleo:campos coleccion)))
+                (nombres-de (nucleo:campos coleccion)))))
     (dolist (c (nucleo:orden coleccion))
       (unless (nucleo:campo-llamado coleccion c)
-        (anotar :error "~(~a~) dice estar ordenada por ~(~a~), que no es un campo suyo."
-                (nucleo:nombre coleccion) c)))
+        (anotar :error "~(~a~) dice estar ordenada por ~(~a~), que no es un campo suyo.~a~@
+                        Sus campos son: ~(~{~a~^, ~}~)."
+                (nucleo:nombre coleccion) c
+                (quisiste-decir c (nombres-de (nucleo:campos coleccion)))
+                (nombres-de (nucleo:campos coleccion)))))
     ;; Cada campo.
     (dolist (campo (nucleo:campos coleccion))
       (let ((contexto (format nil "El campo ~(~a~).~(~a~)"
@@ -335,8 +352,12 @@
   (let ((coleccion (nucleo:coleccion-llamada situacion (nucleo:fuente vista))))
     (cond
       ((null coleccion)
-       (anotar :error "La vista ~(~a~) muestra ~(~a~), que no existe."
-               (nucleo:nombre vista) (nucleo:fuente vista)))
+       (anotar :error "La vista ~(~a~) dice :de ~(~a~), y no hay ninguna coleccion~@
+                       con ese nombre.~a~@
+                       Las colecciones son: ~(~{~a~^, ~}~)."
+               (nucleo:nombre vista) (nucleo:fuente vista)
+               (quisiste-decir (nucleo:fuente vista) (nombres-de (nucleo:colecciones situacion)))
+               (nombres-de (nucleo:colecciones situacion))))
       (t
        ;; Una tabla cruzada se declara con tres ranuras, y las tres o ninguna:
        ;; con dos no se sabe que va en el cruce.
@@ -436,9 +457,12 @@
                           (cons :muestra (nucleo:lo-que-se-muestra vista))))
          (when (and (cdr par) (null (nucleo:campo-llamado coleccion (cdr par))))
            (anotar :error
-                   "La vista ~(~a~) usa ~(~a~) ~(~a~), que no es campo de ~(~a~)."
+                   "La vista ~(~a~) usa ~(~s~) ~(~a~), que no es campo de ~(~a~).~a~@
+                    Sus campos son: ~(~{~a~^, ~}~)."
                    (nucleo:nombre vista) (car par) (cdr par)
-                   (nucleo:nombre coleccion))))))))
+                   (nucleo:nombre coleccion)
+                   (quisiste-decir (cdr par) (nombres-de (nucleo:campos coleccion)))
+                   (nombres-de (nucleo:campos coleccion)))))))))
 
 (defun comprobar-situacion (situacion)
   "Todos los problemas de SITUACION, como lista. Vacia si esta bien."

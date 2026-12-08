@@ -150,3 +150,49 @@
                             "el valor viene en los datos" "pon :rol entrada"
                             "quita el :dominio")
                "el mensaje tiene que decir por que no vale y las dos salidas: ~a" mensaje)))
+
+;;; ---------------------------------------------------------------------
+;;; Nombres que no existen: que se quiso escribir
+;;; ---------------------------------------------------------------------
+
+(defun error-del-analisis (forma)
+  "El texto del primer error del analisis en la situacion de FORMA, o NIL."
+  (cdr (find :error (mensajes-del-analisis forma) :key #'car)))
+
+(definir-prueba error-de-coleccion-inexistente-en-dominio
+    "Errores: (los X de C) con una coleccion mal escrita sugiere la que existe"
+  (let ((mensaje (error-del-analisis
+                  '(situacion.lenguaje:defsituacion con-errores ()
+                    (coleccion profesores (:clave nombre) (campo nombre :rol fijo))
+                    (coleccion notas (:clave alumno)
+                      (campo alumno :rol fijo)
+                      (campo tutor :rol entrada :dominio (los nombre de profesore)))))))
+    (comprobar (dice-todo-p mensaje "notas.tutor" "profesore"
+                            "quisiste decir profesores?" "las colecciones son")
+               "el mensaje tiene que sugerir profesores y decir cuales hay: ~a" mensaje)))
+
+(definir-prueba error-de-campo-inexistente-en-dominio
+    "Errores: (los X de C) con un campo mal escrito sugiere el que existe"
+  (let ((mensaje (error-del-analisis
+                  '(situacion.lenguaje:defsituacion con-errores ()
+                    (coleccion profesores (:clave nombre) (campo nombre :rol fijo))
+                    (coleccion notas (:clave alumno)
+                      (campo alumno :rol fijo)
+                      (campo tutor :rol entrada :dominio (los nombr de profesores)))))))
+    (comprobar (dice-todo-p mensaje "no tiene un campo nombr" "quisiste decir nombre?"
+                            "tiene: nombre")
+               "el mensaje tiene que sugerir nombre: ~a" mensaje)))
+
+(definir-prueba error-de-clave-con-campo-inexistente
+    "Errores: :clave con un campo mal escrito sugiere el que existe"
+  (let ((mensaje (error-del-analisis
+                  '(situacion.lenguaje:defsituacion con-errores ()
+                    (coleccion notas (:clave alumn) (campo alumno :rol fijo))))))
+    (comprobar (dice-todo-p mensaje "clave de notas" "alumn" "quisiste decir alumno?")
+               "el mensaje tiene que sugerir alumno: ~a" mensaje)))
+
+(definir-prueba error-de-vista-de-coleccion-inexistente
+    "Errores: una vista :de una coleccion mal escrita sugiere la que existe"
+  (let ((mensaje (error-del-analisis (con-coleccion-de-notas '(vista lista :de nota)))))
+    (comprobar (dice-todo-p mensaje "vista lista" ":de nota" "quisiste decir notas?")
+               "el mensaje tiene que sugerir notas: ~a" mensaje)))
