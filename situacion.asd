@@ -57,6 +57,7 @@
   :serial t
   :components ((:file "paquete")
                (:file "expresiones")
+               (:file "opciones")
                (:file "macros")))
 
 (defsystem "situacion/protocolo"
