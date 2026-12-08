@@ -9,12 +9,12 @@
 // navegador, y todas las pestanas de un Chromium lo comparten: una sonda
 // veria lo que escribio la anterior en la misma pagina. Por eso, antes de
 // abrir, se vacia lo guardado por los archivos locales, y cada sonda empieza
-// con la pagina tal como salio del generador. Solo la sonda que comprueba el
-// guardado (sonda-portabilidad.js) pide conservarlo, con conservarGuardado.
+// con la pagina tal como salio del generador. La que comprueba el guardado
+// (sonda-portabilidad.js) recarga en la misma pestana, y eso no lo borra.
 
 const path = require('path');
 
-async function abrir(puerto, archivo, {conservarGuardado = false} = {}) {
+async function abrir(puerto, archivo) {
   const t = await (await fetch(`http://127.0.0.1:${puerto}/json/new?about:blank`,
                                {method: 'PUT'})).json();
   const ws = new WebSocket(t.webSocketDebuggerUrl);
@@ -40,10 +40,8 @@ async function abrir(puerto, archivo, {conservarGuardado = false} = {}) {
   };
   await enviar('Runtime.enable');
   await enviar('Page.enable');
-  if (!conservarGuardado) {
-    await enviar('Storage.clearDataForOrigin', {origin: 'file://',
-                                                storageTypes: 'local_storage'});
-  }
+  await enviar('Storage.clearDataForOrigin', {origin: 'file://',
+                                              storageTypes: 'local_storage'});
   await enviar('Page.navigate', {url: 'file://' + path.resolve(archivo)});
   await new Promise(r => setTimeout(r, 1500));
   const cerrar = async () => {
