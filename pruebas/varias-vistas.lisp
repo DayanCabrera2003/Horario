@@ -52,3 +52,49 @@
                       '(:degrada :emula))
                "por lector se degrada (es la hoja de datos) y por sala se emula: ~s"
                (mapcar #'protocolo:entrada-de-informe-respuesta entradas))))
+
+;;; Solo una tabla por coleccion deja escribir: la de su vista de datos (la
+;;; de entrada, o la primera). En la hoja de calculo las otras vistas de
+;;; lista salen como hojas derivadas de solo lectura; la pagina dibujaba
+;;; todas con controles. Que no los tenga lo comprueba en un navegador
+;;; materializador/sonda-solo-lectura.js; aqui, lo que la pagina sabe de
+;;; cada tabla.
+
+(defun tabla-de-la-pagina (html vista)
+  "La descripcion de la tabla de VISTA (un nombre) en TABLAS, o NIL."
+  (let* ((inicio (search (format nil "{id: \"t-~a\"," vista) html))
+         (fin (and inicio (position #\Newline html :start inicio))))
+    (and inicio (subseq html inicio fin))))
+
+(defun solo-lectura-en-la-pagina (html vista)
+  "Lo que dice TABLAS de VISTA: :SI, :NO o NIL si no lo dice."
+  (let ((tabla (tabla-de-la-pagina html vista)))
+    (cond ((null tabla) nil)
+          ((search "soloLectura: true" tabla) :si)
+          ((search "soloLectura: false" tabla) :no))))
+
+(definir-prueba varias-vistas-solo-la-de-datos-se-edita-en-la-pagina
+    "Varias vistas: en la pagina solo deja escribir la tabla de la vista de datos"
+  (let ((html (materializar-en-cadena (situacion.web:hacer-web)
+                                      (situacion.lenguaje:situacion-llamada "CASO-DOS-VISTAS")
+                                      (datos-del-caso "DATOS-DE-DOS-VISTAS"))))
+    ;; La de entrada es la de datos aunque se declare despues.
+    (comprobar (eq (solo-lectura-en-la-pagina html "editar") :no)
+               "la vista de entrada es la tabla de datos y tiene que poder editarse: ~s"
+               (tabla-de-la-pagina html "editar"))
+    (comprobar (eq (solo-lectura-en-la-pagina html "consulta") :si)
+               "la otra vista de lista es de solo lectura, como su hoja derivada: ~s"
+               (tabla-de-la-pagina html "consulta"))
+    (comprobar (search "!tabla.soloLectura && (c.rol === 'entrada'" html)
+               "una celda de una tabla de solo lectura no puede ser un control")
+    (comprobar (search "if (tabla.crece && !tabla.soloLectura)" html)
+               "una tabla de solo lectura no lleva el boton de anadir fila"))
+  ;; Sin vista de entrada, la de datos es la primera.
+  (let ((html (materializar-en-cadena (situacion.web:hacer-web) (biblioteca)
+                                      (datos-de-biblioteca))))
+    (comprobar (eq (solo-lectura-en-la-pagina html "por-lector") :no)
+               "sin vista de entrada, la primera es la de datos: ~s"
+               (tabla-de-la-pagina html "por-lector"))
+    (comprobar (eq (solo-lectura-en-la-pagina html "por-sala") :si)
+               "la segunda vista de la biblioteca es de solo lectura: ~s"
+               (tabla-de-la-pagina html "por-sala"))))
