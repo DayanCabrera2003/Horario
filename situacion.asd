@@ -223,7 +223,8 @@
                (:file "guardias")
                (:file "pedidos")
                (:file "tribunales")
-               (:file "dos-vistas")))
+               (:file "dos-vistas")
+               (:file "socios")))
 
 (defsystem "situacion/demostracion"
   :description "Genera los artefactos de las tres arquitecturas a partir de
