@@ -16,7 +16,8 @@
 
 (defpackage #:situacion.demostracion
   (:use #:common-lisp)
-  (:export #:generar #:generar-todo #:generar-casos))
+  (:export #:generar #:generar-todo #:generar-casos
+           #:escribir-esquema-de-datos))
 
 (in-package #:situacion.demostracion)
 
