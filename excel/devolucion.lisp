@@ -14,7 +14,7 @@
 ;;;;     cual al archivo de datos;
 ;;;;   - de cada coleccion que viaja: su hoja, la primera fila, cuantas filas
 ;;;;     trae, cuantas caben (con la reserva), si crece, su orden y, de cada
-;;;;     campo que viaja, su columna y su tipo;
+;;;;     campo que viaja, su columna, su tipo y su rol;
 ;;;;   - de cada campo que se escribe en una rejilla de entrada
 ;;;;     (excel/rejilla-de-entrada.lisp), la casilla de cada fila: en la hoja
 ;;;;     de datos esa columna es una formula que copia la casilla, y el dato
@@ -52,13 +52,15 @@
                         nil)))))
 
 (defun campo-a-devolver (plan hoja campo)
-  "Donde se lee CAMPO de HOJA: su columna y su tipo y, si se escribe en una
-   rejilla de entrada, la casilla de cada fila."
+  "Donde se lee CAMPO de HOJA: su columna, su tipo y su rol (fijo o de
+   entrada) y, si se escribe en una rejilla de entrada, la casilla de cada
+   fila."
   (let ((vista (rejilla-que-escribe plan hoja (nucleo:nombre campo))))
     (append
      (list (cons "campo" (protocolo:nombre-de-dato (nucleo:nombre campo)))
            (cons "columna" (columna-de hoja (nucleo:nombre campo)))
-           (cons "tipo" (nombre-de-tipo campo)))
+           (cons "tipo" (nombre-de-tipo campo))
+           (cons "rol" (string-downcase (symbol-name (nucleo:rol campo)))))
      (when vista
        (list (cons "rejilla" (lista (casillas-de-la-rejilla plan hoja vista))))))))
 
