@@ -534,6 +534,8 @@ function avisarRecalculoIncompleto(app){
 
 function actualizar(){
   recalcularTodo();
+  // Lo escrito se guarda en el navegador tras cada cambio (web/guardado.lisp).
+  guardarCambios();
   if (firma() !== FIRMA) { construir(); return; }
   for (const f of ACTUALIZADORES) f();
 }

@@ -104,7 +104,11 @@
     (escribir-ordenes plan flujo)
     (escribir-render a plan flujo)
     (write-string +render-js+ flujo)
-    (format flujo "~%construir();~%</script>~%</body>~%</html>~%")))
+    ;; Guardar lo escrito y devolver los datos (web/guardado.lisp): antes de
+    ;; dibujar se recupera lo que hubiera guardado en el navegador.
+    (escribir-devolucion plan flujo)
+    (write-string +guardado-js+ flujo)
+    (format flujo "~%iniciarGuardado();~%construir();~%</script>~%</body>~%</html>~%")))
 
 (defun escribir-ordenes (plan flujo)
   "El orden declarado de cada coleccion que lo tiene, como ORDENES.

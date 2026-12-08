@@ -199,6 +199,7 @@
   :components ((:file "arquitectura")
                (:file "recursos")
                (:file "dibujo")
+               (:file "guardado")
                (:file "expresiones")
                (:file "emision")))
 
