@@ -112,4 +112,7 @@
    ;; Que tablas se dibujan
    #:vistas-de-lista #:vistas-de-lista-de #:vista-de-datos
    #:colecciones-sin-vista-de-lista #:filas-en-orden-de-presentacion
-   #:error-de-evaluacion #:mensaje-de-error))
+   #:error-de-evaluacion #:mensaje-de-error
+
+   ;; Nombres parecidos, para sugerir en los mensajes de error
+   #:nombre-parecido))

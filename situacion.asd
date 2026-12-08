@@ -33,6 +33,7 @@
   :pathname "nucleo/"
   :serial t
   :components ((:file "paquete")
+               (:file "parecidos")
                (:file "nodo")
                (:file "modelo")
                (:file "expresion")
