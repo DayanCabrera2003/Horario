@@ -126,6 +126,14 @@ function T(x){ if (x === null || x === undefined || x === false) return '';
 // convierte en 'si' o 'no'.
 function VERDAD(x){ return x === true || x === 'si' || (typeof x === 'number' && x !== 0); }
 function BOOL(x){ return VERDAD(x) ? 'si' : 'no'; }
+// Lo que el usuario teclea en una casilla booleana, como lo leen los datos al
+// cargarse (nucleo/booleanos.lisp, BOOLEANO-CANONICO): 'si' o 'no' con
+// cualquier mezcla de mayusculas, con o sin tilde y con espacios alrededor
+// pasan a ser 'si' y 'no'. Lo demas se deja tal cual, y el dominio lo senala.
+function NORMBOOL(x){
+  const t = String(x).normalize('NFD').replace(/\\u0301/g, '').trim().toLowerCase();
+  return (t === 'si' || t === 'no') ? t : x;
+}
 // Dividir por cero da vacio, como en el evaluador.
 function DIV(a, b){ const d = N(b); return d === 0 ? '' : N(a) / d; }
 function IG(a,b){ if (a === true) a = 'si'; if (b === true) b = 'si';

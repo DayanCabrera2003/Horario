@@ -97,9 +97,16 @@ function controlDe(nombreColeccion, campo, fila, ref){
   control.addEventListener('input', e => {
     const v = e.target.value;
     fila[campo.n] = (campo.tipo === 'entero' || campo.tipo === 'numero')
-                    ? (v === '' ? '' : Number(v)) : v;
+                    ? (v === '' ? '' : Number(v))
+                    : (campo.tipo === 'booleano' ? NORMBOOL(v) : v);
     actualizar();
   });
+  // Un booleano tecleado como 'Sí' o 'NO' ya se guardo como 'si' o 'no'; al
+  // confirmarlo, la casilla ensena tambien la forma canonica. Mientras tiene
+  // el foco no se le toca, para no mover el cursor a mitad de palabra.
+  if (campo.tipo === 'booleano') {
+    control.addEventListener('change', () => { control.value = T(fila[campo.n]); });
+  }
   // Un campo del orden se reordena al confirmarlo ('change': al salir del
   // control o pulsar Intro), no a cada tecla: reordenar vuelve a construir
   // la pagina, y hacerlo mientras se escribe se llevaria el foco.
