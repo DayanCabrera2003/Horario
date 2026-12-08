@@ -134,7 +134,16 @@
                   ((eq (rol campo) :derivado)
                    (fallar "Una fila de ~a trae un valor para ~a, que es derivado:~@
                             se calcula, no se escribe."
-                           nombre (car dato))))))))))
+                           nombre (car dato)))
+                  ;; Un booleano solo admite variantes de "si" y "no". Es
+                  ;; un error al generar, y no una marca como la de una
+                  ;; fecha mal escrita, porque estos datos los escribe el
+                  ;; autor de la descripcion: lo que teclea despues el
+                  ;; usuario ya lo senala el dominio implicito del campo.
+                  ((not (booleano-admitido-p campo (cdr dato)))
+                   (fallar "~a" (explicar-booleano-mal-escrito
+                                 coleccion fila (1+ (position fila (cdr par)))
+                                 campo (cdr dato)))))))))))
 
 (defun derivada-p (coleccion)
   "Cierto si las filas de COLECCION salen de otra coleccion en vez de

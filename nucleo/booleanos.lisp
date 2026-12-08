@@ -31,6 +31,7 @@
 ;;;;                         quiso decir, y antes caia fuera del dominio
 ;;;;                         implicito (uno-de "si" "no") con un "no esta en
 ;;;;                         la lista" que no explicaba nada.
+;;;;   BOOLEANO-ADMITIDO-P   si un valor de los datos vale para su campo.
 ;;;;   NORMALIZAR-BOOLEANOS  los booleanos de una fila de datos, ya canonicos.
 ;;;;
 ;;;; DECISION: solo se aceptan variantes de "si" y "no". No se aceptan
@@ -121,12 +122,35 @@
   (and (eq (tipo campo) :booleano)
        (not (eq (rol campo) :derivado))))
 
+(defun booleano-admitido-p (campo valor)
+  "Si VALOR, escrito en los datos para CAMPO, es aceptable. Un campo que no
+   es booleano admite cualquier cosa aqui; uno booleano, el vacio o una
+   variante de \"si\" o \"no\"."
+  (or (not (campo-de-booleano-escrito-p campo))
+      (null valor)
+      (equal valor "")
+      (and (booleano-canonico valor) t)))
+
 (defun normalizar-booleanos (coleccion alist)
   "La fila de datos ALIST de COLECCION con cada booleano escrito ya como
-   \"si\" o \"no\". Lo que no es una variante admitida se deja tal cual."
+   \"si\" o \"no\". Lo que no es una variante admitida se deja tal cual:
+   para entonces la carga ya lo ha rechazado (COMPROBAR-DATOS)."
   (loop for (nombre . valor) in alist
         for campo = (campo-llamado coleccion nombre)
         collect (cons nombre
                       (or (and campo (campo-de-booleano-escrito-p campo)
                                (booleano-canonico valor))
                           valor))))
+
+(defun explicar-booleano-mal-escrito (coleccion fila posicion campo valor)
+  "El mensaje de error de un booleano mal escrito en los datos: coleccion,
+   fila (por su clave, o por su posicion si no la tiene), campo, valor
+   recibido y valores admitidos."
+  (let ((clave (loop for nombre in (clave coleccion)
+                     for par = (assoc nombre fila)
+                     when (and par (cdr par))
+                       collect (format nil "~(~a~) ~s" nombre (cdr par)))))
+    (format nil "La fila ~:[numero ~d~*~;con ~*~{~a~^, ~}~] de ~(~a~) trae ~s en el campo ~(~a~),~@
+                 que es :TIPO BOOLEANO. Un booleano se escribe \"si\" o \"no\"; da igual~@
+                 con mayusculas o con tilde (\"Sí\", \"SI\", \"No\", \"NO\")."
+            clave posicion clave (nombre coleccion) valor (nombre campo))))
