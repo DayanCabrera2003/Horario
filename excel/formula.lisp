@@ -121,6 +121,25 @@
       (texto-de-literal (nucleo:valor expresion))
       (como-numero-excel (protocolo:emitir-expresion a expresion ambito plan))))
 
+(defun es-si-excel (fragmento)
+  "Formula que vale VERDADERO si FRAGMENTO es un \"si\" escrito como lo
+   escribe una persona: \"si\", \"Si\", \"SI\", \"sí\", \"Sí\"... con espacios
+   alrededor o sin ellos.
+
+   Los datos llegan al libro ya como \"si\" o \"no\" (NUCLEO:BOOLEANO-CANONICO),
+   pero lo que el usuario teclea despues en una celda no lo normaliza nadie, y
+   la validacion de lista de Excel no distingue mayusculas: deja pasar \"SI\"
+   tal cual. Comparar con EXACT a secas lo tomaba por falso. Se escribe como
+   suma de dos EXACT y no con OR() porque tambien se usa elemento a elemento
+   dentro de SUMPRODUCT (existencia.lisp), donde OR() colapsaria el arreglo."
+  (let ((limpio (format nil "LOWER(TRIM(~a&\"\"))" fragmento)))
+    (format nil "((EXACT(~a,\"si\")+EXACT(~a,\"s~a\"))>0)"
+            limpio limpio (code-char #xED))))
+
+(defun literal-verdadero-p (expresion)
+  "Cierto si EXPRESION es el literal T, el booleano verdadero."
+  (and (literal-p expresion) (eq (nucleo:valor expresion) t)))
+
 (defun operando-de-igualdad (a expresion ambito plan)
   "EXPRESION traducida como operando de una igualdad. El literal T es el
    booleano verdadero, que el lenguaje representa como la cadena \"si\"."
@@ -145,8 +164,8 @@
   (let ((formula (protocolo:emitir-expresion a expresion ambito plan)))
     (if (nucleo:expresion-booleana-p expresion)
         formula
-        (format nil "OR(EXACT(~a&\"\",\"si\"),EXACT(~a&\"\",\"TRUE\"),IFERROR(1*~a<>0,FALSE))"
-                formula formula formula))))
+        (format nil "OR(~a,EXACT(~a&\"\",\"TRUE\"),IFERROR(1*~a<>0,FALSE))"
+                (es-si-excel formula) formula formula))))
 
 (defmethod protocolo:emitir-expresion ((a excel) (e nucleo:literal) ambito plan)
   (declare (ignore ambito plan))
@@ -217,6 +236,17 @@
         (de-orden
          (let ((partes (numericos)))
            (format nil "(~a~a~a)" (first partes) de-orden (second partes))))
+        ;; Comparar con T es preguntar si vale "si": se acepta tambien como
+        ;; lo teclea una persona en la celda ("SI", "Sí"), igual que en una
+        ;; condicion. Se escribe sin NOT() para que valga elemento a elemento.
+        ((and (member op '("=" "/=") :test #'string=)
+              (some #'literal-verdadero-p argumentos))
+         (let ((otro (find-if-not #'literal-verdadero-p argumentos)))
+           (if otro
+               (format nil "(~a=~:[FALSE~;TRUE~])"
+                       (es-si-excel (protocolo:emitir-expresion a otro ambito plan))
+                       (string= op "="))
+               (if (string= op "=") "TRUE" "FALSE"))))
         ;; Igualdad literal: distingue mayusculas y no tiene comodines.
         ((string= op "=")
          (format nil "EXACT(~a,~a)"

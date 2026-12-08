@@ -105,8 +105,8 @@
     ;; distinto de cero. Elemento a elemento, sin OR(), que colapsaria el
     ;; arreglo.
     (t (let ((v (protocolo:emitir-expresion a condicion ambito plan)))
-         (list (format nil "((EXACT(~a&\"\",\"si\")+ISNUMBER(~a)*(~a<>0))>0)"
-                       v v v))))))
+         (list (format nil "((~a+ISNUMBER(~a)*(~a<>0))>0)"
+                       (es-si-excel v) v v))))))
 
 (defun factores-del-recorrido (a variable condicion hoja-destino ambito plan)
   "Los factores de un recorrido de HOJA-DESTINO con VARIABLE como fila
