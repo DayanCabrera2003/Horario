@@ -240,4 +240,5 @@
   :serial t
   :components ((:file "demostracion")
                (:file "cruces")
-               (:file "vistas")))
+               (:file "vistas")
+               (:file "archivo-propio")))

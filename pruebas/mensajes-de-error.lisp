@@ -255,3 +255,48 @@
     (comprobar (dice-todo-p mensaje "una fila de notas" "campo nta" "quisiste decir nota?"
                             "corrige el nombre" "(campo nta :rol fijo)")
                "el mensaje tiene que sugerir nota y decir las dos salidas: ~a" mensaje)))
+
+;;; ---------------------------------------------------------------------
+;;; El archivo propio y la orden de generar.sh
+;;; ---------------------------------------------------------------------
+
+(defun mensaje-al-generar-archivo (texto situacion datos)
+  "Lo que escribe GENERAR-ARCHIVO en la salida de errores con un archivo de
+   contenido TEXTO y los nombres SITUACION y DATOS, o NIL si genera."
+  (uiop:with-temporary-file (:stream flujo :pathname ruta :type "lisp")
+    (write-string texto flujo)
+    (finish-output flujo)
+    (close flujo)
+    (let* ((salida (make-string-output-stream))
+           (bien (let ((*error-output* salida)
+                       (*standard-output* (make-broadcast-stream)))
+                   (situacion.demostracion:generar-archivo
+                    (namestring ruta) situacion datos
+                    (directory-namestring ruta)))))
+      (unless bien (get-output-stream-string salida)))))
+
+(defparameter +archivo-sin-in-package+
+  "(defsituacion olvido (:etiqueta \"Olvido\")
+     (coleccion cosas (:clave nombre) (campo nombre :rol fijo))
+     (vista lista :de cosas))
+   (defparameter datos-de-olvido (datos))"
+  "Un archivo de situacion sin (in-package #:situacion.casos).")
+
+(definir-prueba error-de-archivo-sin-in-package
+    "Errores: un archivo sin (in-package #:situacion.casos) lo dice, sin avisos del compilador"
+  (let ((mensaje (mensaje-al-generar-archivo +archivo-sin-in-package+
+                                             "olvido" "datos-de-olvido")))
+    (comprobar (dice-todo-p mensaje "(in-package #:situacion.casos)" "primera linea")
+               "el mensaje tiene que decir que falta el in-package: ~a" mensaje)
+    (comprobar (not (search "unbound" (or mensaje "")))
+               "el mensaje no puede ser el de SBCL: ~a" mensaje)))
+
+(definir-prueba error-de-nombre-de-datos-en-la-orden
+    "Errores: un nombre de datos mal escrito en la orden sugiere el que define el archivo"
+  (let ((mensaje (mensaje-al-generar-archivo
+                  (format nil "(in-package #:situacion.casos)~%~a"
+                          +archivo-sin-in-package+)
+                  "olvido" "datos-de-olvid")))
+    (comprobar (dice-todo-p mensaje "unos datos" "datos-de-olvid"
+                            "quisiste decir datos-de-olvido?")
+               "el mensaje tiene que sugerir datos-de-olvido: ~a" mensaje)))
