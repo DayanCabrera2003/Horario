@@ -109,6 +109,9 @@
    #:filas-que-presenta #:valores-de-eje #:secciones-de-vista
    #:valores-del-dominio #:valores-fuera-de-dominio #:aviso-fuera-de-dominio
 
+   ;; Casillas de una rejilla de entrada sin fila en los datos
+   #:casillas-sin-fila #:aviso-casillas-sin-fila
+
    ;; Que tablas se dibujan
    #:vistas-de-lista #:vistas-de-lista-de #:vista-de-datos
    #:colecciones-sin-vista-de-lista #:filas-en-orden-de-presentacion

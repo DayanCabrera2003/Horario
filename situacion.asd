@@ -43,6 +43,7 @@
                (:file "evaluador")
                (:file "forma")
                (:file "ejes")
+               (:file "casillas-sin-fila")
                (:file "tablas")))
 
 ;;; El protocolo depende del nucleo y de nada mas. En particular NO depende
@@ -134,6 +135,7 @@
                (:file "rejilla-de-entrada")
                (:file "leyenda")
                (:file "pestana-con-selector")
+               (:file "mensajes-de-error")
                (:file "ejecutar"))
   :perform (test-op (op system)
                     (uiop:symbol-call :situacion.pruebas :ejecutar)))
