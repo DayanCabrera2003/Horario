@@ -30,6 +30,10 @@ casos="$*"
 if [ -z "$casos" ]; then
   casos=$(sed -n 's/^Generado salida\/\(caso-[a-z0-9-]*\)\.txt$/\1/p' salida/casos-generacion.log)
 fi
+# Una sola linea, separados por espacios: los "case" de abajo buscan
+# " caso-x " en ella, y con un caso por linea no casaban nunca, asi que las
+# sondas de escritura solo corrian si se pedia el caso por su nombre.
+casos=$(echo $casos)
 
 fallos=$generados
 for f in $casos; do
