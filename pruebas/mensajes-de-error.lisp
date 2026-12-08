@@ -79,3 +79,74 @@
                                                  "sin fila"))
                         (protocolo:entradas-del-informe informe))
                "el informe tiene que llevar el aviso de las casillas sin fila")))
+
+;;; ---------------------------------------------------------------------
+;;; Opciones, valores y clausulas que no existen donde se escriben
+;;; ---------------------------------------------------------------------
+
+(defun con-coleccion-de-notas (&rest resto)
+  "Una (DEFSITUACION ...) citada con una coleccion de notas valida y RESTO
+   despues, para poner el error en RESTO."
+  `(situacion.lenguaje:defsituacion con-errores ()
+     (coleccion notas (:clave alumno)
+       (campo alumno :rol fijo)
+       (campo nota :rol entrada :tipo entero))
+     ,@resto))
+
+(definir-prueba error-de-rol-en-una-vista
+    "Errores: :rol entrada en una vista dice que en una vista se escribe :entrada t"
+  (let ((mensaje (mensaje-al-compilar (con-coleccion-de-notas
+                                       '(vista lista :de notas :rol entrada)))))
+    (comprobar (dice-todo-p mensaje "situacion con-errores" "vista lista" ":rol"
+                            ":entrada t" "las opciones de las vistas son")
+               "el mensaje tiene que decir donde, que se quiso escribir y que opciones hay: ~a"
+               mensaje)))
+
+(definir-prueba error-de-opcion-mal-escrita
+    "Errores: una opcion mal escrita en un campo sugiere la que se parece"
+  (let ((mensaje (mensaje-al-compilar
+                  '(situacion.lenguaje:defsituacion con-errores ()
+                    (coleccion notas (campo alumno :rol fijo :etiquta "Alumno"))))))
+    (comprobar (dice-todo-p mensaje "campo alumno de notas" ":etiquta"
+                            "quisiste decir :etiqueta?")
+               "el mensaje tiene que nombrar el campo y sugerir :etiqueta: ~a" mensaje)))
+
+(definir-prueba error-de-valor-no-admitido
+    "Errores: :rol entradas dice que valores admite :rol y sugiere entrada"
+  (let ((mensaje (mensaje-al-compilar
+                  '(situacion.lenguaje:defsituacion con-errores ()
+                    (coleccion notas (campo nota :rol entradas))))))
+    (comprobar (dice-todo-p mensaje ":rol entradas" "quisiste decir entrada?"
+                            "fijo" "derivado")
+               "el mensaje tiene que sugerir entrada y decir los valores: ~a" mensaje)
+    (comprobar (not (search "::" mensaje))
+               "el valor tiene que salir como se escribio, sin paquete: ~a" mensaje)))
+
+(definir-prueba error-de-clausula-de-coleccion
+    "Errores: una clausula que la coleccion no conoce sugiere la parecida y dice cuales hay"
+  (let ((mensaje (mensaje-al-compilar
+                  '(situacion.lenguaje:defsituacion con-errores ()
+                    (coleccion notas (:etiquetas "Notas") (campo alumno :rol fijo))))))
+    (comprobar (dice-todo-p mensaje "coleccion notas" "(:etiquetas \"Notas\")"
+                            "quisiste decir :etiqueta?" "(:clave ...)")
+               "el mensaje tiene que sugerir :etiqueta y listar las clausulas: ~a" mensaje)))
+
+(definir-prueba error-de-forma-de-situacion
+    "Errores: una forma mal escrita dentro de DEFSITUACION sugiere la parecida"
+  (let ((mensaje (mensaje-al-compilar
+                  '(situacion.lenguaje:defsituacion con-errores ()
+                    (colecion notas (campo alumno :rol fijo))))))
+    (comprobar (dice-todo-p mensaje "situacion con-errores" "(colecion ...)"
+                            "quisiste decir coleccion?")
+               "el mensaje tiene que sugerir coleccion: ~a" mensaje)))
+
+(definir-prueba error-de-dominio-en-campo-fijo
+    "Errores: :dominio en un campo fijo explica por que y que hacer"
+  (let ((mensaje (mensaje-al-compilar
+                  '(situacion.lenguaje:defsituacion con-errores ()
+                    (coleccion notas
+                      (campo alumno :rol fijo :dominio (uno-de "Ana" "Luis")))))))
+    (comprobar (dice-todo-p mensaje "campo alumno de notas" ":rol fijo"
+                            "el valor viene en los datos" "pon :rol entrada"
+                            "quita el :dominio")
+               "el mensaje tiene que decir por que no vale y las dos salidas: ~a" mensaje)))
