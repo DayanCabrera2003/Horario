@@ -122,12 +122,6 @@ def columnas_de(tabla, coleccion, informe):
     return columnas
 
 
-def forma_de_clave(valor):
-    """Como se compara un valor de clave: los textos sin distinguir
-    mayusculas ni espacios en los extremos, que es como busca el nucleo."""
-    return valor.strip().casefold() if isinstance(valor, str) else valor
-
-
 def filas_de(tabla, coleccion, informe):
     """Las filas de COLECCION leidas de TABLA, como dicts campo -> valor con
     todos los campos que viajan, en el orden de la tabla."""
@@ -158,7 +152,10 @@ def filas_de(tabla, coleccion, informe):
             informe.error(tabla.lugar.en_fila(numero),
                           'falta la clave: "{}" esta vacio'.format(c))
         if clave and not faltan:
-            valor = tuple(forma_de_clave(fila[c]) for c in clave)
+            # Se compara como compara el nucleo (NUCLEO::IGUALES-P): un texto
+            # con otro, distinguiendo mayusculas; los espacios de los
+            # extremos ya se quitaron al leer.
+            valor = tuple(fila[c] for c in clave)
             if valor in claves_vistas:
                 informe.error(tabla.lugar.en_fila(numero),
                               "clave repetida ({}): ya estaba en la fila {}"
