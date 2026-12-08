@@ -107,12 +107,25 @@ suelta al final).")
    CLAVE, o NIL."
   (find-if (lambda (r) (and (eq (first r) declaracion) (eq (second r) clave))) tabla))
 
+(defun paquete-de-lo-escrito (forma)
+  "El paquete del primer nombre propio de FORMA (ni palabra clave ni de
+   Common Lisp), o el paquete en curso si no tiene ninguno. Es el paquete
+   del archivo del usuario: con el en curso, sus nombres se escriben sin
+   prefijo."
+  (labels ((buscar (x)
+             (cond ((and x (symbolp x) (not (keywordp x))
+                         (symbol-package x)
+                         (not (eq (symbol-package x) (find-package :common-lisp))))
+                    (symbol-package x))
+                   ((consp x) (or (buscar (car x)) (buscar (cdr x)))))))
+    (or (buscar forma) *package*)))
+
 (defun como-se-escribio (forma)
   "FORMA en texto, como la escribio el usuario: en minusculas y sin prefijo
-   de paquete. Se llama al senalar el error, cuando *PACKAGE* es todavia el
-   del archivo que se esta cargando; el mensaje se escribe despues, con
-   otro paquete, y entonces los nombres saldrian con prefijo."
-  (let ((*print-case* :downcase))
+   de paquete. El texto se hace al senalar el error, porque el mensaje se
+   escribe despues, con otro paquete en curso."
+  (let ((*print-case* :downcase)
+        (*package* (paquete-de-lo-escrito forma)))
     (prin1-to-string forma)))
 
 (defun valor-admitido-p (valor admitidos)
