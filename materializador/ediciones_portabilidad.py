@@ -154,7 +154,9 @@ def fila_nueva(libro, coleccion, filas):
         celda = "{}{}".format(campo["columna"], primera + len(filas))
         lista = lista_del_desplegable(libro, hoja, celda)
         valor = modelo.get(campo["campo"])
-        if valor is None:
+        # Con desplegable, un valor de su lista: el de la fila modelo puede
+        # estar fuera de ella, y un desplegable que bloquea no lo admite.
+        if valor is None or (lista and valor not in lista):
             valor = otro_valor(None, campo["tipo"], lista)
         nueva[campo["campo"]] = valor
     # La clave (o el primer campo, si no la declara) se cambia hasta que no
