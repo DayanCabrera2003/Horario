@@ -67,7 +67,7 @@ Ponla como primera linea del archivo, antes de (defsituacion ...)."
 
 (defun valor-llamado (nombre prueba que donde)
   "El valor de la variable NOMBRE del archivo, si cumple PRUEBA. Si no,
-   falla diciendo que el archivo no define QUE ("una situacion") con ese
+   falla diciendo que el archivo no define QUE (por ejemplo, una situacion) con ese
    nombre, cual se parece y DONDE se escribe el nombre en el archivo."
   (let ((simbolo (find-symbol (string-upcase nombre) :situacion.casos)))
     (if (and simbolo (boundp simbolo) (funcall prueba (symbol-value simbolo)))
