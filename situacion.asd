@@ -110,6 +110,7 @@
                (:file "escapes")
                (:file "numeros")
                (:file "fechas")
+               (:file "booleanos")
                (:file "web-dibujo")
                (:file "ejes")
                (:file "varias-vistas")
