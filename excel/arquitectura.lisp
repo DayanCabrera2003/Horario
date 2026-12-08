@@ -226,6 +226,17 @@
     (protocolo:con-derivacion-por-consulta
      (values :degrada "las derivaciones son vivas, que es mas de lo que se pide"))
 
+    (protocolo:con-devolucion-de-datos
+     (values :emula
+             "el libro no sabe exportarse solo: lleva una hoja oculta que dice
+              donde esta cada dato (excel/devolucion.lisp), y
+              materializador/devolver_datos.py la lee y escribe los datos.
+              Limite: hace falta ese programa; de una coleccion que crece
+              solo cuentan las filas de reserva con algo escrito; una formula
+              tecleada en una celda de entrada se lee por su ultimo valor
+              calculado; y si se renombran o se mueven hojas o columnas, la
+              hoja oculta deja de apuntar bien."))
+
     (protocolo:con-validacion-de-forma
      (values :degrada
              "la hoja de calculo no valida la forma de una fecha o una hora:

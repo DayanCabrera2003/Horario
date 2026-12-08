@@ -96,7 +96,10 @@
                                        (when (nombre-de-parametros plan)
                                          (list (plano-de-parametros plan)))
                                        (when (nombre-de-listas plan)
-                                         (list (plano-de-listas plan)))))))))
+                                         (list (plano-de-listas plan)))))))
+        ;; Donde esta cada dato, para devolverlos (excel/devolucion.lisp).
+        ;; Va al final: necesita los nombres de pestana ya fijados.
+        (cons "devolucion" (plano-de-devolucion plan))))
 
 (defun reservar-columnas-de-distintos (plan)
   "Una columna de primera aparicion por cada campo cuyos valores distintos
