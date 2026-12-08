@@ -11,6 +11,8 @@
 #      abre en un navegador para comparar lo que dibuja; y escribe en el
 #      libro y en la pagina como lo haria quien los usa.
 #   5. Repite todo con los casos de robustez (./demostrar-robustez.sh).
+#   6. Edita el libro y la pagina, les pide los datos de vuelta y regenera
+#      con ellos (./demostrar-portabilidad.sh).
 #
 # El paso 4 es el que importa: demuestra a la vez que las formulas son validas
 # y que la arquitectura de Excel coincide con la semantica del lenguaje.
@@ -151,6 +153,15 @@ echo "Las mismas comprobaciones sobre los casos de pruebas/casos/: una lista de"
 echo "la compra, notas, una agenda, un inventario, horas trabajadas, prestamos y"
 echo "textos con signos raros. Ver ./demostrar-robustez.sh."
 ./demostrar-robustez.sh || fallos=1
+
+echo
+echo "#############################################################"
+echo "#  6.  Portabilidad: los datos pasan de un documento a otro"
+echo "#############################################################"
+echo
+echo "Se editan el libro y la pagina, se les piden los datos de vuelta y se"
+echo "regenera con ellos. Ver ./demostrar-portabilidad.sh."
+./demostrar-portabilidad.sh || fallos=1
 
 echo
 if [ "$fallos" = "0" ]; then
