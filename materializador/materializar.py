@@ -73,6 +73,8 @@ def materializar(plano, destino):
         _aplicar_presentacion(hoja, hoja_plan)
         _proteger(hoja, hoja_plan)
         _registrar_rangos(libro, hoja, hoja_plan)
+    if plano.get("devolucion"):
+        _escribir_devolucion(libro, plano["devolucion"], usados)
 
     libro.save(destino)
     return destino
@@ -301,6 +303,52 @@ def _registrar_rangos(libro, hoja, plan):
     cita la hoja por su nombre definitivo."""
     for item in plan.get("rangos_nombrados") or []:
         libro.defined_names.add(DefinedName(item["nombre"], attr_text=item["referencia"]))
+
+
+# La hoja oculta que dice donde esta cada dato, para devolverlos
+# (materializador/devolver_datos.py). Se reconoce por la marca de su primera
+# celda, no por el nombre: el nombre solo se elige para que no choque con el
+# de una hoja de la descripcion.
+NOMBRE_DE_DEVOLUCION = "Datos para devolver"
+MARCA_DE_DEVOLUCION = "datos-de-situacion"
+TROZO_DE_DEVOLUCION = 30000
+
+
+def _escribir_devolucion(libro, devolucion, usados):
+    """La hoja oculta de la devolucion: la marca en A1 y, desde A2, el JSON
+    de la entrada "devolucion" del plano partido en trozos, porque una celda
+    no admite mas de 32767 caracteres.
+
+    Lisp ya escribe ese JSON (es parte del plano) y Python ya sabe leerlo:
+    una celda de texto partida en trozos evita inventar un formato de celdas."""
+    nombre, n = NOMBRE_DE_DEVOLUCION, 1
+    while nombre.lower() in usados:
+        n += 1
+        nombre = "{} {}".format(NOMBRE_DE_DEVOLUCION, n)
+    usados.add(nombre.lower())
+    hoja = libro.create_sheet(nombre)
+    hoja.sheet_state = "hidden"
+    hoja["A1"] = MARCA_DE_DEVOLUCION
+    texto = json.dumps(devolucion, ensure_ascii=False)
+    for fila, trozo in enumerate(_trozos(texto), start=2):
+        celda = hoja.cell(row=fila, column=1)
+        celda.value = trozo
+        celda.data_type = "s"
+    hoja.protection.sheet = True
+
+
+def _trozos(texto):
+    """TEXTO partido en trozos de como mucho TROZO_DE_DEVOLUCION caracteres.
+    Ningun trozo empieza por "#" ni por "E": un texto que empezara como
+    "#N/A" o "Err:" pareceria un error de formula a quien recorre el libro
+    buscandolos (verificar_errores.py)."""
+    inicio = 0
+    while inicio < len(texto):
+        fin = min(inicio + TROZO_DE_DEVOLUCION, len(texto))
+        while fin < len(texto) and texto[fin] in "#E":
+            fin -= 1
+        yield texto[inicio:fin]
+        inicio = fin
 
 
 def main(argv):
