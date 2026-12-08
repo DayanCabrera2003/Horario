@@ -132,6 +132,7 @@
                (:file "rejilla-de-entrada")
                (:file "leyenda")
                (:file "pestana-con-selector")
+               (:file "exportar")
                (:file "ejecutar"))
   :perform (test-op (op system)
                     (uiop:symbol-call :situacion.pruebas :ejecutar)))
