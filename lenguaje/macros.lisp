@@ -72,6 +72,7 @@
   (destructuring-bind (cabeza nombre &rest cola) forma
     (declare (ignore cabeza))
     (multiple-value-bind (opciones resto) (partir-opciones cola)
+      (comprobar-opciones 'campo opciones)
       (let* ((rol (como-clave (opcion opciones :rol 'nucleo::fijo)))
              (tipo (como-clave (opcion opciones :tipo 'nucleo::texto)))
              (dominio (or (opcion opciones :dominio)
@@ -95,9 +96,14 @@
                     para cambiarlo esta (REDONDEAR EXPRESION N))."
                    nombre decimales)))
         (when (and dominio (not (eq rol :entrada)))
-          (error "El campo ~a tiene :DOMINIO pero su rol no es ENTRADA.~@
-                  Un dominio dice que puede escribir el usuario; si nadie~@
-                  escribe ahi, no significa nada." nombre))
+          (error "~a tiene :dominio y es :rol ~(~a~).~@
+                  Un :dominio dice que valores puede escribir el usuario (sale como~@
+                  lista para elegir), y en un campo ~:[derivado nadie escribe: se~@
+                  calcula~;fijo nadie escribe: el valor viene en los datos~].~@
+                  Si el usuario tiene que elegir el valor, pon :rol entrada; si no,~@
+                  quita el :dominio. Si lo que querias era senalar los datos que no~@
+                  son validos, eso se hace con una marca (:cuando ... :severidad ...)."
+                 (lugar-de-compilacion) rol (eq rol :fijo)))
         `(nucleo:hacer-campo
           :nombre ',(normalizar nombre)
           :etiqueta ,(opcion opciones :etiqueta (string-capitalize (symbol-name nombre)))
@@ -123,6 +129,9 @@
           (origen :declarada))
       (dolist (f cuerpo)
         (cond
+          ((not (and (consp f) (or (cabeza-es f "CAMPO")
+                                   (member (first f) +clausulas-de-coleccion+))))
+           (error-de-clausula-de-coleccion f nombre))
           ((cabeza-es f "CAMPO")
            (push (let ((*donde-se-compila*
                          (format nil "el campo ~(~a~) de ~(~a~)" (second f) nombre)))
@@ -141,8 +150,7 @@
           ((eq (first f) :una-fila-por)
            (setf origen (list :una-fila-por (normalizar (second f))
                               :de (normalizar (palabra-clave-de f :de)))))
-          ((eq (first f) :una-sola-fila) (setf origen '(:una-sola-fila)))
-          (t (error "No se como leer ~s dentro de la coleccion ~a" f nombre))))
+          ((eq (first f) :una-sola-fila) (setf origen '(:una-sola-fila)))))
       (values
        `(nucleo:hacer-coleccion
          :nombre ',(normalizar nombre)
@@ -199,6 +207,8 @@
    senalan los campos donde se cumple (fase 2, hueco C7)."
   (destructuring-bind (cabeza nombre &rest opciones) forma
     (declare (ignore cabeza))
+    (let ((*donde-se-compila* (format nil "la marca ~(~a~)" nombre)))
+      (comprobar-opciones 'marca opciones))
     (let ((cuando (opcion opciones :cuando))
           (sobre (opcion opciones :sobre))
           (en (opcion opciones :en))
@@ -268,6 +278,8 @@
    EJE es CAMPO o (CAMPO :dominio CONJUNTO)."
   (destructuring-bind (cabeza nombre &rest opciones) forma
     (declare (ignore cabeza))
+    (let ((*donde-se-compila* (format nil "la vista ~(~a~)" nombre)))
+      (comprobar-opciones 'vista opciones))
     (let ((fuente (opcion opciones :de))
           (donde (opcion opciones :donde)))
       (unless fuente (error "La vista ~a no dice :DE que coleccion es." nombre))
@@ -303,6 +315,8 @@
   "(parametro NOMBRE :tipo ... :valor ... [:rol ...] [:etiqueta ...])"
   (destructuring-bind (cabeza nombre &rest opciones) forma
     (declare (ignore cabeza))
+    (let ((*donde-se-compila* (format nil "el parametro ~(~a~)" nombre)))
+      (comprobar-opciones 'parametro opciones))
     `(nucleo:hacer-parametro
       :nombre ',(normalizar nombre)
       :etiqueta ,(opcion opciones :etiqueta (string-capitalize (symbol-name nombre)))
@@ -323,7 +337,8 @@
 
    Define una variable con el nombre dado y registra la situacion para que se
    pueda encontrar por nombre desde cualquier sitio."
-  (let ((parametros '()) (colecciones '()) (marcas '()) (vistas '()))
+  (let ((parametros '()) (colecciones '()) (marcas '()) (vistas '())
+        (*situacion-que-se-compila* nombre))
     (dolist (forma cuerpo)
       (cond
         ((cabeza-es forma "PARAMETRO") (push (compilar-parametro forma) parametros))
@@ -333,8 +348,7 @@
            (dolist (m sinteticas) (push (compilar-marca m) marcas))))
         ((cabeza-es forma "MARCA") (push (compilar-marca forma) marcas))
         ((cabeza-es forma "VISTA") (push (compilar-vista forma) vistas))
-        (t (error "No se como leer ~s dentro de DEFSITUACION ~a."
-                  (if (consp forma) (first forma) forma) nombre))))
+        (t (error-de-forma-de-situacion forma nombre))))
     `(progn
        (defparameter ,nombre
          (nucleo:hacer-situacion

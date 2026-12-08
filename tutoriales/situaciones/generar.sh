@@ -30,8 +30,9 @@ case "$3" in
 esac
 mkdir -p "$SALIDA"
 cd "$HORARIO"
-# Si la descripcion tiene un error, se escribe solo el mensaje (sin la
-# traza de SBCL) y el guion termina con codigo 1.
+# Si la descripcion o la orden tienen un error, se escribe solo el mensaje
+# (sin la traza de SBCL ni los avisos del compilador) y el guion termina con
+# codigo 1 (demostracion/archivo-propio.lisp).
 sbcl --noinform --disable-debugger --no-userinit \
   --eval '(require :asdf)' \
   --eval '(asdf:initialize-source-registry
@@ -39,26 +40,9 @@ sbcl --noinform --disable-debugger --no-userinit \
                   :inherit-configuration))' \
   --eval '(handler-bind ((warning (function muffle-warning)))
             (asdf:load-system :situacion/demostracion))' \
-  --eval "(handler-case
-            (progn
-              (load \"$ARCHIVO\")
-              (let ((situacion.demostracion::+salida+ #p\"$SALIDA\")
-                    (situacion (symbol-value (find-symbol (string-upcase \"$2\")
-                                                          :situacion.casos))))
-                (if (string= \"$ARCHIVO_DATOS\" \"\")
-                    (situacion.demostracion:generar
-                      situacion
-                      (symbol-value (find-symbol (string-upcase \"$3\") :situacion.casos))
-                      \"$2\")
-                    (multiple-value-bind (datos con-parametros)
-                        (portabilidad:leer-datos-neutrales situacion \"$ARCHIVO_DATOS\")
-                      (situacion.demostracion:generar con-parametros datos \"$2\")))))
-            ((or portabilidad:datos-ajenos portabilidad:json-mal-formado) (e)
-              (format *error-output* \"~&~%ERROR en el archivo de datos:~%~a~%\" e)
-              (uiop:quit 1))
-            (error (e)
-              (format *error-output* \"~&~%ERROR en la descripcion:~%~a~%\" e)
-              (uiop:quit 1)))" \
+  --eval "(unless (situacion.demostracion:generar-archivo
+                    \"$ARCHIVO\" \"$2\" \"${ARCHIVO_DATOS:-$3}\" \"$SALIDA\")
+            (uiop:quit 1))" \
   --quit
 python3 materializador/materializar.py "$SALIDA/$2-plano.json" "$SALIDA/$2.xlsx"
 # Los oraculos de verificacion no hacen falta para usar el resultado.

@@ -56,8 +56,9 @@
 
 (defun anotar-avisos-de-los-datos (situacion entorno)
   "Anota en el informe en curso los avisos que dependen de los datos y no de
-   la arquitectura: hoy, los valores que caen fuera del dominio declarado de
-   un eje o de unas secciones (nucleo/ejes.lisp).
+   la arquitectura: los valores que caen fuera del dominio declarado de un
+   eje o de unas secciones (nucleo/ejes.lisp), y las casillas de una rejilla
+   de entrada que no tienen fila en los datos (nucleo/casillas-sin-fila.lisp).
 
    Van con la respuesta :AVISO, que no cuenta en el resumen: no dicen como
    resolvio la arquitectura una capacidad, sino que los datos no encajan con
@@ -71,7 +72,12 @@
                            (if (nucleo:cruzada-p vista)
                                'con-tabla-cruzada
                                'con-particion-de-vista)
-                           aviso)))))
+                           aviso)))
+    ;; Y las casillas de una rejilla de entrada que no tienen fila donde
+    ;; escribir (nucleo/casillas-sin-fila.lisp).
+    (let ((aviso (nucleo:aviso-casillas-sin-fila entorno vista)))
+      (when aviso
+        (anotar-en-informe :aviso 'con-entrada aviso)))))
 
 (defmacro con-informe ((arquitectura) &body cuerpo)
   "Ejecuta CUERPO acumulando un informe de conformidad.

@@ -116,9 +116,11 @@
     (let* ((nombre (car par))
            (coleccion (coleccion-llamada situacion nombre)))
       (unless coleccion
-        (fallar "Los datos traen la coleccion ~a, y la situacion ~a no declara~@
-                 ninguna con ese nombre. Declara: ~{~(~a~)~^, ~}."
+        (fallar "Los datos traen la coleccion ~(~a~), y la situacion ~(~a~) no declara~@
+                 ninguna con ese nombre.~@[ Quisiste decir ~(~a~)?~]~@
+                 Declara: ~{~(~a~)~^, ~}."
                 nombre (nombre situacion)
+                (nombre-parecido nombre (mapcar #'nombre (colecciones situacion)))
                 (mapcar #'nombre (colecciones situacion))))
       (when (and (derivada-p coleccion) (some #'identity (cdr par)))
         (fallar "Los datos traen filas para la coleccion ~a, que se deriva de~@
@@ -128,12 +130,17 @@
         (dolist (dato fila)
           (let ((campo (campo-llamado coleccion (car dato))))
             (cond ((null campo)
-                   (fallar "Una fila de ~a trae el campo ~a, que la coleccion no~@
-                            declara. Declara: ~{~(~a~)~^, ~}."
-                           nombre (car dato) (mapcar #'nombre (campos coleccion))))
+                   (fallar "Una fila de ~(~a~) trae el campo ~(~a~), que la coleccion no~@
+                            declara.~@[ Quisiste decir ~(~a~)?~]~@
+                            Declara: ~{~(~a~)~^, ~}.~@
+                            Corrige el nombre en la fila de los datos, o declara el campo en~@
+                            la coleccion: (campo ~(~a~) :rol fijo)."
+                           nombre (car dato)
+                           (nombre-parecido (car dato) (mapcar #'nombre (campos coleccion)))
+                           (mapcar #'nombre (campos coleccion)) (car dato)))
                   ((eq (rol campo) :derivado)
-                   (fallar "Una fila de ~a trae un valor para ~a, que es derivado:~@
-                            se calcula, no se escribe."
+                   (fallar "Una fila de ~(~a~) trae un valor para ~(~a~), que es derivado:~@
+                            se calcula, no se escribe. Quita ese valor de la fila."
                            nombre (car dato)))
                   ;; Un booleano solo admite variantes de "si" y "no". Es
                   ;; un error al generar, y no una marca como la de una

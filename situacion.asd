@@ -33,6 +33,7 @@
   :pathname "nucleo/"
   :serial t
   :components ((:file "paquete")
+               (:file "parecidos")
                (:file "nodo")
                (:file "modelo")
                (:file "expresion")
@@ -42,6 +43,7 @@
                (:file "evaluador")
                (:file "forma")
                (:file "ejes")
+               (:file "casillas-sin-fila")
                (:file "tablas")))
 
 ;;; El protocolo depende del nucleo y de nada mas. En particular NO depende
@@ -56,6 +58,7 @@
   :serial t
   :components ((:file "paquete")
                (:file "expresiones")
+               (:file "opciones")
                (:file "macros")))
 
 (defsystem "situacion/protocolo"
@@ -94,7 +97,10 @@
   :pathname "analisis/"
   :serial t
   :components ((:file "paquete")
-               (:file "comprobacion")))
+               (:file "pistas")
+               (:file "comprobacion")
+               (:file "repetidos")
+               (:file "vistas-de-entrada")))
 
 ;;; Las pruebas dependen de todo, y no al reves.
 (defsystem "situacion/pruebas"
@@ -148,6 +154,7 @@
                (:file "leyenda")
                (:file "pestana-con-selector")
                (:file "portabilidad")
+               (:file "mensajes-de-error")
                (:file "ejecutar"))
   :perform (test-op (op system)
                     (uiop:symbol-call :situacion.pruebas :ejecutar)))
@@ -255,4 +262,5 @@
                (:file "cruces")
                (:file "vistas")
                (:file "portabilidad")
-               (:file "esquema")))
+               (:file "esquema")
+               (:file "archivo-propio")))
