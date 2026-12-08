@@ -34,7 +34,7 @@
    poner. La cadena vacia en otro caso."
   (if (and (nucleo:es-entrada vista) (null (nucleo:lo-que-se-muestra vista)))
       (format nil "~%Con :entrada t, :muestra dice que campo se escribe en cada casilla;~@
-                   sin el, la rejilla no tiene donde escribir. ~a"
+                   sin el, la rejilla no tiene donde escribir.~%~a"
               (como-poner-la-muestra coleccion))
       ""))
 
@@ -47,6 +47,6 @@
     (when (and (nucleo:es-entrada vista) campo (not (eq (nucleo:rol campo) :entrada)))
       (anotar :aviso "La vista ~(~a~) es :entrada t, pero lo que muestra cada casilla,~@
                       ~(~a~), es :rol ~(~a~): en la rejilla no se podra escribir y saldra~@
-                      de solo lectura.~%~a O quita :entrada t si la rejilla es solo para mirar."
+                      de solo lectura.~%~a~%O quita :entrada t si la rejilla es solo para mirar."
               (nucleo:nombre vista) (nucleo:nombre campo) (nucleo:rol campo)
               (como-poner-la-muestra coleccion)))))
