@@ -61,6 +61,16 @@ if arrancar_navegador; then
            "salida/$f-fila-nueva.json" || fallos=1
     fi
   done
+  # Un booleano tecleado como lo escribe una persona se acepta y queda "si"
+  # o "no": Ana es becada y no pertenece; con "Sí" paga 5. Dani pertenece;
+  # con "NO" deja de pagar.
+  case " $casos " in
+    *" caso-socios "*)
+      node materializador/sonda-booleano.js "$PUERTO_NAVEGADOR" salida/caso-socios.html \
+           socios 0 pertenece "Sí" si cuota=5 activo=si || fallos=1
+      node materializador/sonda-booleano.js "$PUERTO_NAVEGADOR" salida/caso-socios.html \
+           socios 3 pertenece "NO" no cuota=0 activo=no || fallos=1 ;;
+  esac
   cerrar_navegador
 else
   echo "  (no hay Chromium; la sonda de la pagina se salta)"
@@ -72,6 +82,17 @@ case " $casos " in
   *" caso-notas "*)
     python3 materializador/sonda_escritura.py salida/caso-notas.xlsx Acta \
             H4=fecha:2026-10-11 -- K4=si || fallos=1 ;;
+esac
+
+# Un booleano tecleado en el libro como "SÍ" o "Sí" cuenta como "si", y "No"
+# como "no": la validacion de lista no distingue mayusculas y deja pasar lo
+# tecleado tal cual. Ana y Carla, becadas, pasan a pagar 5; Dani deja de
+# pagar; quedan 4 miembros y 25 recaudados.
+case " $casos " in
+  *" caso-socios "*)
+    python3 materializador/sonda_escritura.py salida/caso-socios.xlsx Socios \
+            C4=SÍ C6=Sí C7=No -- D4=5 E4=si D6=5 D7=0 E7=no \
+            Resumen!A4=4 Resumen!B4=25 || fallos=1 ;;
 esac
 
 echo
