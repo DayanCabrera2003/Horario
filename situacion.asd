@@ -85,7 +85,8 @@
   :components ((:file "paquete")
                (:file "pistas")
                (:file "comprobacion")
-               (:file "repetidos")))
+               (:file "repetidos")
+               (:file "vistas-de-entrada")))
 
 ;;; Las pruebas dependen de todo, y no al reves.
 (defsystem "situacion/pruebas"

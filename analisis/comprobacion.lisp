@@ -367,8 +367,9 @@
          (when (and ejes (< (length ejes) 3))
            (anotar :error
                    "La vista ~(~a~) declara una tabla cruzada a medias.~@
-                    Hacen falta las tres: :FILAS, :COLUMNAS y :MUESTRA."
-                   (nucleo:nombre vista))))
+                    Hacen falta las tres: :FILAS, :COLUMNAS y :MUESTRA.~a"
+                   (nucleo:nombre vista) (pista-de-rejilla-sin-muestra vista coleccion))))
+       (comprobar-vista-de-entrada vista coleccion)
        ;; Los ejes de un cruce, mas el campo por el que se parte, tienen que
        ;; determinar la fila. Si no, dos filas distintas caen en la misma
        ;; casilla y se dibuja una de las dos -la primera que aparezca-, que es

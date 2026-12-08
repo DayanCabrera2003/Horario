@@ -208,3 +208,32 @@
                                       '(vista lista :de notas :entrada t)))))
     (comprobar (dice-todo-p mensaje "2 vistas llamadas lista" "cambiale el nombre")
                "el mensaje tiene que decir que vista se repite y que hacer: ~a" mensaje)))
+
+;;; ---------------------------------------------------------------------
+;;; Rejillas de entrada que no se pueden escribir
+;;; ---------------------------------------------------------------------
+
+(definir-prueba error-de-rejilla-de-entrada-sin-muestra
+    "Errores: una rejilla :entrada t sin :muestra dice que hace falta un campo de entrada"
+  (let ((mensaje (error-del-analisis
+                  (con-coleccion-de-notas
+                   '(vista rejilla :de notas :entrada t :filas alumno :columnas nota)))))
+    (comprobar (dice-todo-p mensaje "vista rejilla" "a medias" ":entrada t"
+                            "campo se escribe en cada casilla" ":muestra nota")
+               "el mensaje tiene que decir que falta :muestra con un campo de entrada: ~a"
+               mensaje)))
+
+(definir-prueba aviso-de-rejilla-de-entrada-de-solo-lectura
+    "Avisos: una rejilla :entrada t que muestra un campo fijo avisa que sera de solo lectura"
+  (let ((avisos (remove :error (mensajes-del-analisis
+                                `(situacion.lenguaje:defsituacion con-errores ()
+                                   (coleccion notas (:clave alumno asignatura)
+                                     (campo alumno :rol fijo)
+                                     (campo asignatura :rol fijo)
+                                     (campo nota :rol entrada :tipo entero))
+                                   (vista rejilla :de notas :entrada t :filas alumno
+                                                  :columnas asignatura :muestra alumno)))
+                        :key #'car)))
+    (comprobar (dice-todo-p (cdr (first avisos)) "vista rejilla" "alumno" ":rol fijo"
+                            "solo lectura" ":muestra nota")
+               "el aviso tiene que decir por que y que poner en :muestra: ~s" avisos)))
