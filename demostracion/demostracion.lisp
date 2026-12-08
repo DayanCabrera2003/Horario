@@ -18,7 +18,8 @@
   (:use #:common-lisp)
   (:export #:generar #:generar-todo #:generar-casos #:generar-archivo
            #:preparar-portabilidad #:regenerar-portabilidad
-           #:escribir-esquema-de-datos))
+           #:escribir-esquema-de-datos
+           #:exportar #:exportar-archivo #:materializador-no-disponible))
 
 (in-package #:situacion.demostracion)
 

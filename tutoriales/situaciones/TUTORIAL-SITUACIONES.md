@@ -262,6 +262,38 @@ después de `defsituacion`) y el nombre de los datos (lo que va después de
 dentro de la carpeta desde donde se llama, y escribe en pantalla los informes.
 Si la descripción tiene un error, escribe solo el mensaje y no genera nada.
 
+## Atajo: todo en un paso
+
+Sin salir de SBCL, el paso 1 se reduce a una línea, desde cualquier carpeta:
+
+```lisp
+(load "/ruta/a/Horario/arrancar.lisp")
+```
+
+Deja el sistema cargado y el prompt ya en `situacion.casos`. Después, cargar
+y exportar son dos líneas (fuera de la carpeta `Horario`, con la ruta
+completa que escribe `arrancar.lisp` al terminar):
+
+```lisp
+(load "tutoriales/situaciones/leccion-1.lisp")
+(exportar carga datos-de-carga)
+```
+
+`exportar` hace el análisis, escribe `carga.txt`, `carga.html` y
+`carga.xlsx` en `salida/` (llama a Python por su cuenta y no deja el plano),
+y escribe los informes y las rutas. Si falta `python3` u openpyxl lo dice
+antes de generar nada. Admite `:en "otra-carpeta/"`, `:nombre "otro"` y
+`:abrir t`, que abre la página al terminar. Tras corregir el archivo, basta
+con repetir las dos líneas.
+
+Desde Emacs, con `(load "/ruta/a/Horario/emacs/situacion.el")` en el init,
+`M-x situacion-generar` hace lo mismo con el archivo del buffer: toma los
+nombres de `defsituacion` y del `defparameter` de los datos (si hay dudas, los
+pregunta; con `C-u`, siempre), usa el REPL de SLIME o Sly si está conectado o
+un `sbcl` aparte si no, deja los archivos en `salida/` junto al archivo y
+enseña el informe en el buffer `*situacion*`. En SLIME o Sly, tras
+`arrancar.lisp`, el paquete se cambia con `,in-package situacion.casos`.
+
 # Lección 2: lo que escribe el usuario y lo que se calcula solo
 
 Cada campo tiene uno de **tres roles**:
