@@ -39,7 +39,8 @@
                protocolo:con-marcado-visual
                protocolo:con-marcado-textual
                protocolo:con-navegacion
-               protocolo:con-validacion-de-forma)
+               protocolo:con-validacion-de-forma
+               protocolo:con-devolucion-de-datos)
   ()
   (:documentation
    "Salida a una pagina autonoma con recalculo vivo.

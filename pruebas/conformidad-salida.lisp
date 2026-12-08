@@ -175,7 +175,14 @@
            (contiene salida "<nav id=\"indice\"" "const ORDEN" "volver arriba")))
      (protocolo:con-validacion-de-forma
       . ,(lambda (salida plano s) (declare (ignore plano s))
-           (or (search "(!ESFECHA(" salida) (search "(!ESHORA(" salida)))))
+           (or (search "(!ESFECHA(" salida) (search "(!ESHORA(" salida))))
+     ;; La pagina lleva la huella de su descripcion, guarda en el navegador
+     ;; y ofrece descargar los datos (web/guardado.lisp).
+     (protocolo:con-devolucion-de-datos
+      . ,(lambda (salida plano s) (declare (ignore plano))
+           (contiene salida
+                     (format nil "huella: \"~a\"" (protocolo:huella-de-los-datos s))
+                     "localStorage.setItem" "Descargar los datos"))))
     ("texto"
      (protocolo:con-tabla-cruzada
       . ,(lambda (salida plano s) (declare (ignore plano))

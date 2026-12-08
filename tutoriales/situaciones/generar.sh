@@ -2,9 +2,17 @@
 # Genera el texto, la pagina y el libro de una situacion propia.
 #
 #   ./generar.sh ARCHIVO.lisp NOMBRE-SITUACION NOMBRE-DATOS
+#   ./generar.sh ARCHIVO.lisp NOMBRE-SITUACION ARCHIVO-DE-DATOS.json
 #
 # Ejemplo, desde tutoriales/situaciones/:
 #   ./generar.sh leccion-1.lisp carga datos-de-carga
+#   ./generar.sh leccion-4.lisp carga salida/carga-datos.json
+#
+# La segunda forma genera con los datos de un archivo en el formato neutral:
+# el que descarga la pagina ("Descargar los datos") o el que devuelve el
+# libro (materializador/devolver_datos.py). Asi el trabajo hecho en un
+# documento pasa al otro. El archivo tiene que ser de esta descripcion: si
+# no, se dice y no se genera nada.
 #
 # Funciona desde cualquier carpeta: el repositorio se encuentra a partir de
 # donde esta este guion (dos carpetas mas arriba). Los resultados quedan en
@@ -14,6 +22,12 @@ AQUI="$(cd "$(dirname "$0")" && pwd)"
 HORARIO="$(cd "$AQUI/../.." && pwd)"
 ARCHIVO="$(realpath "$1")"
 SALIDA="$(pwd)/salida/"
+# Un archivo de datos se busca desde donde se llama, antes de cambiar de
+# carpeta. Si no, el tercer argumento es el nombre de una variable de Lisp.
+ARCHIVO_DATOS=""
+case "$3" in
+  *.json) ARCHIVO_DATOS="$(realpath "$3")" ;;
+esac
 mkdir -p "$SALIDA"
 cd "$HORARIO"
 # Si la descripcion tiene un error, se escribe solo el mensaje (sin la
@@ -28,11 +42,20 @@ sbcl --noinform --disable-debugger --no-userinit \
   --eval "(handler-case
             (progn
               (load \"$ARCHIVO\")
-              (let ((situacion.demostracion::+salida+ #p\"$SALIDA\"))
-                (situacion.demostracion:generar
-                  (symbol-value (find-symbol (string-upcase \"$2\") :situacion.casos))
-                  (symbol-value (find-symbol (string-upcase \"$3\") :situacion.casos))
-                  \"$2\")))
+              (let ((situacion.demostracion::+salida+ #p\"$SALIDA\")
+                    (situacion (symbol-value (find-symbol (string-upcase \"$2\")
+                                                          :situacion.casos))))
+                (if (string= \"$ARCHIVO_DATOS\" \"\")
+                    (situacion.demostracion:generar
+                      situacion
+                      (symbol-value (find-symbol (string-upcase \"$3\") :situacion.casos))
+                      \"$2\")
+                    (multiple-value-bind (datos con-parametros)
+                        (portabilidad:leer-datos-neutrales situacion \"$ARCHIVO_DATOS\")
+                      (situacion.demostracion:generar con-parametros datos \"$2\")))))
+            ((or portabilidad:datos-ajenos portabilidad:json-mal-formado) (e)
+              (format *error-output* \"~&~%ERROR en el archivo de datos:~%~a~%\" e)
+              (uiop:quit 1))
             (error (e)
               (format *error-output* \"~&~%ERROR en la descripcion:~%~a~%\" e)
               (uiop:quit 1)))" \

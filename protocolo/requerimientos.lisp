@@ -88,7 +88,12 @@
                          (nucleo:eje-de-columnas vista)))))
       (when (rest (nucleo:vistas situacion))
         (pedir 'con-navegacion (first (nucleo:vistas situacion))
-               (format nil "~d vistas enlazadas" (length (nucleo:vistas situacion))))))
+               (format nil "~d vistas enlazadas" (length (nucleo:vistas situacion)))))
+      ;; Lo que se escribe en el documento tiene que poder salir de el para
+      ;; llevarlo a otro (protocolo/devolucion.lisp).
+      (when (algo-que-devolver-p situacion)
+        (pedir 'con-devolucion-de-datos situacion
+               "lo que se escribe en el documento se devuelve en el formato neutral")))
     (nreverse pedidas)))
 
 (defun pedir-por-expresion (e pedir)

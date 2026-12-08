@@ -240,6 +240,28 @@
    tiene. Es de las cosas que mas cambian de forma entre arquitecturas, y
    por eso el lenguaje declara la intencion y no el mecanismo.")
 
+(definir-capacidad con-devolucion-de-datos
+  "El documento puede devolver los datos que lleva, con lo que el usuario
+   escribio en el, en el formato neutral (protocolo/devolucion.lisp).
+
+   Es lo que permite pasar el trabajo de un artefacto a otro: se escribe en
+   la hoja de calculo, se devuelven los datos y se genera la pagina con
+   ellos, o al reves. Viajan los campos fijos y los de entrada de cada
+   coleccion que no se deriva de otra, y los parametros de entrada; lo
+   derivado no viaja, se recalcula. Cada valor va como lo representa el
+   nucleo: un numero como numero, una fecha como AAAA-MM-DD, una hora como
+   HH:MM, un booleano como \"si\" o \"no\" y un vacio como nulo. Y van con la
+   huella de su descripcion (HUELLA-DE-LOS-DATOS), para que unos datos no se
+   carguen a ciegas en un documento de otra.
+
+   La pide toda descripcion en la que se puede escribir algo. Una pagina la
+   cumple: guarda lo escrito en el navegador y lo descarga. Una hoja de
+   calculo no sabe exportarse sola: la emula con una hoja oculta que dice
+   donde esta cada dato y un programa que la lee. Un texto plano no es
+   editable y no tiene nada que devolver. Quien anada una arquitectura puede
+   heredarla y escribir los datos en ese formato con lo que da el sistema
+   situacion/portabilidad, o dejar que se rechace.")
+
 (definir-capacidad con-validacion-de-forma
   "El destino sabe decir si un valor escrito tiene la forma de una fecha
    (AAAA-MM-DD) o de una hora (HH:MM), exactamente como lo juzga el

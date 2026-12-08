@@ -70,7 +70,21 @@
                (:file "genericas")
                (:file "informe")
                (:file "carencia")
+               (:file "devolucion")
                (:file "requerimientos")))
+
+;;; La portabilidad depende del nucleo y del protocolo. Ninguna arquitectura
+;;; depende de ella: la usan la demostracion, las pruebas y quien genera
+;;; desde un archivo de datos.
+(defsystem "situacion/portabilidad"
+  :description "El formato neutral de los datos de una situacion: escribirlo,
+                leerlo y convertirlo en los datos que recibe MATERIALIZAR."
+  :depends-on ("situacion/nucleo" "situacion/protocolo")
+  :pathname "portabilidad/"
+  :serial t
+  :components ((:file "paquete")
+               (:file "json")
+               (:file "datos-neutrales")))
 
 ;;; El analisis depende del nucleo. Ninguna arquitectura depende de el: para
 ;;; cuando llega un backend, la descripcion ya esta comprobada.
@@ -92,7 +106,7 @@
   :depends-on ("situacion/nucleo" "situacion/protocolo" "situacion/lenguaje"
                "situacion/analisis" "situacion/corpus" "situacion/casos"
                "situacion/texto" "situacion/excel" "situacion/web"
-               "situacion/demostracion")
+               "situacion/portabilidad" "situacion/demostracion")
   :pathname "pruebas/"
   :serial t
   :components ((:file "paquete")
@@ -132,6 +146,7 @@
                (:file "rejilla-de-entrada")
                (:file "leyenda")
                (:file "pestana-con-selector")
+               (:file "portabilidad")
                (:file "ejecutar"))
   :perform (test-op (op system)
                     (uiop:symbol-call :situacion.pruebas :ejecutar)))
@@ -174,6 +189,7 @@
                (:file "pestana-con-selector")
                (:file "entradas")
                (:file "cruces")
+               (:file "devolucion")
                (:file "emision")))
 
 (defsystem "situacion/web"
@@ -184,6 +200,7 @@
   :components ((:file "arquitectura")
                (:file "recursos")
                (:file "dibujo")
+               (:file "guardado")
                (:file "expresiones")
                (:file "emision")))
 
@@ -228,9 +245,11 @@
   :description "Genera los artefactos de las tres arquitecturas a partir de
                 las mismas descripciones."
   :depends-on ("situacion/corpus" "situacion/casos" "situacion/analisis"
-               "situacion/texto" "situacion/excel" "situacion/web")
+               "situacion/texto" "situacion/excel" "situacion/web"
+               "situacion/portabilidad")
   :pathname "demostracion/"
   :serial t
   :components ((:file "demostracion")
                (:file "cruces")
-               (:file "vistas")))
+               (:file "vistas")
+               (:file "portabilidad")))

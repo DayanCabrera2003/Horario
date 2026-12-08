@@ -82,6 +82,13 @@
              "las filas se calculan al generar y quedan fijas. Si despues
               aparece un valor nuevo en la coleccion de origen, no aparece
               una fila para el: hay que volver a generar."))
+    ;; Se rechaza y no se degrada: el texto no es editable, y lo que tiene
+    ;; escrito son los datos con que se genero. Leerlos de vuelta daria un
+    ;; archivo que pareceria traer el trabajo de alguien y no traeria nada.
+    (protocolo:con-devolucion-de-datos
+     (values :rechaza
+             "el texto no es editable: no hay nada escrito en el que no
+              estuviera ya en los datos con que se genero"))
     (t (values :rechaza
                (format nil "texto plano no tiene nada parecido a ~(~a~)"
                        capacidad)))))

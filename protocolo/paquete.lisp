@@ -47,6 +47,7 @@
    #:con-agrupacion-en-vista
    #:con-navegacion
    #:con-validacion-de-forma
+   #:con-devolucion-de-datos
 
    ;; Declaracion de la arquitectura.
    #:capacidades
@@ -81,4 +82,9 @@
 
    ;; Planificacion de alto nivel
    #:materializar
-   #:requerimientos))
+   #:requerimientos
+
+   ;; Que viaja cuando un documento devuelve sus datos.
+   #:+formato-de-datos+ #:+version-de-datos+
+   #:colecciones-que-viajan #:campos-que-viajan #:parametros-que-viajan
+   #:algo-que-devolver-p #:nombre-de-dato #:huella-de-los-datos))
