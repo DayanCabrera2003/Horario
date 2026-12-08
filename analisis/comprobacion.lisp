@@ -67,7 +67,8 @@
           (anotar :error "~a: la coleccion ~(~a~) no tiene un campo ~(~a~).~a~@
                           Tiene: ~{~(~a~)~^, ~}."
                   contexto (nucleo:nombre coleccion) (nucleo:campo expresion)
-                  (quisiste-decir (nucleo:campo expresion) (nombres-de (nucleo:campos coleccion)))
+                  (quisiste-decir (nucleo:campo expresion)
+                                  (nombres-de (nucleo:campos coleccion)))
                   (nombres-de (nucleo:campos coleccion)))))))
 
     (nucleo:ref-parametro

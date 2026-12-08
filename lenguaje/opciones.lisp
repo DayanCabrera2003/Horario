@@ -192,7 +192,8 @@ suelta al final).")
             clausulas: ~(~{(~s ...)~^ ~}~)."
            *situacion-que-se-compila* *situacion-que-se-compila* coleccion
            (como-se-escribio forma)
-           (and parecida (format nil "~(~:[~;:~]~a~)" (keywordp parecida) (symbol-name parecida)))
+           (and parecida
+                (format nil "~(~:[~;:~]~a~)" (keywordp parecida) (symbol-name parecida)))
            +clausulas-de-coleccion+)))
 
 (defun error-de-forma-de-situacion (forma situacion)
@@ -204,5 +205,8 @@ suelta al final).")
     (error "En la situacion ~(~a~) no se entiende ~a.~%~
             ~@[Quisiste decir ~(~a~)?~%~]~
             Dentro de DEFSITUACION van, en cualquier orden: ~(~{(~a ...)~^ ~}~)."
-           situacion (if (consp forma) (format nil "(~a ...)" (como-se-escribio cabeza)) (como-se-escribio forma))
+           situacion
+           (if (consp forma)
+               (format nil "(~a ...)" (como-se-escribio cabeza))
+               (como-se-escribio forma))
            parecida +formas-de-situacion+)))
