@@ -232,39 +232,14 @@ editar.
 paso 1. Se escribe `(load ...)` con el archivo nuevo y se exporta igual. Si se
 corrige un archivo, basta con volver a cargarlo.
 
-## El atajo: todo de una vez
+## Los atajos: todo de una vez
 
-Cuando ya se entiende cada paso, hay dos atajos.
+Cuando ya se entiende cada paso, hay tres atajos. Los tres hacen el análisis,
+escriben `carga.txt`, `carga.html` y `carga.xlsx` (Python incluido, sin dejar
+archivos intermedios) y enseñan los informes. Si la descripción tiene un
+error, escriben solo el mensaje, con lo que hay que hacer, y no generan nada.
 
-Desde SBCL, una sola llamada hace el análisis, las tres salidas y los
-informes. El último argumento es el nombre que llevan los archivos:
-
-```lisp
-(situacion.demostracion:generar carga datos-de-carga "carga")
-```
-
-Deja en `salida/` el texto, la página y el plano, y además unos
-`carga-esperado.json`, `carga-cruces.json` y `carga-vistas.json`, que usan los
-verificadores del repositorio y se pueden ignorar. El `.xlsx` se sigue
-sacando con Python, igual que arriba.
-
-Desde la terminal, sin abrir SBCL, el guion `generar.sh` hace los pasos 1 y 3
-completos, Python incluido, y borra los archivos intermedios:
-
-```sh
-cd Horario/tutoriales/situaciones
-./generar.sh leccion-1.lisp carga datos-de-carga
-```
-
-Los tres argumentos son el archivo, el nombre de la situación (lo que va
-después de `defsituacion`) y el nombre de los datos (lo que va después de
-`defparameter`). Deja `carga.txt`, `carga.html` y `carga.xlsx` en `./salida/`,
-dentro de la carpeta desde donde se llama, y escribe en pantalla los informes.
-Si la descripción tiene un error, escribe solo el mensaje y no genera nada.
-
-## Atajo: todo en un paso
-
-Sin salir de SBCL, el paso 1 se reduce a una línea, desde cualquier carpeta:
+**Desde SBCL.** El paso 1 se reduce a una línea, desde cualquier carpeta:
 
 ```lisp
 (load "/ruta/a/Horario/arrancar.lisp")
@@ -279,20 +254,51 @@ completa que escribe `arrancar.lisp` al terminar):
 (exportar carga datos-de-carga)
 ```
 
-`exportar` hace el análisis, escribe `carga.txt`, `carga.html` y
-`carga.xlsx` en `salida/` (llama a Python por su cuenta y no deja el plano),
-y escribe los informes y las rutas. Si falta `python3` u openpyxl lo dice
-antes de generar nada. Admite `:en "otra-carpeta/"`, `:nombre "otro"` y
+Deja los archivos en `salida/`. Si falta `python3` u openpyxl lo dice antes
+de generar nada. Admite `:en "otra-carpeta/"`, `:nombre "otro"` y
 `:abrir t`, que abre la página al terminar. Tras corregir el archivo, basta
 con repetir las dos líneas.
 
-Desde Emacs, con `(load "/ruta/a/Horario/emacs/situacion.el")` en el init,
-`M-x situacion-generar` hace lo mismo con el archivo del buffer: toma los
-nombres de `defsituacion` y del `defparameter` de los datos (si hay dudas, los
-pregunta; con `C-u`, siempre), usa el REPL de SLIME o Sly si está conectado o
-un `sbcl` aparte si no, deja los archivos en `salida/` junto al archivo y
-enseña el informe en el buffer `*situacion*`. En SLIME o Sly, tras
+**Desde Emacs.** Con `(load "/ruta/a/Horario/emacs/situacion.el")` en el
+init, `M-x situacion-generar` hace lo mismo con el archivo del buffer: toma
+los nombres de `defsituacion` y del `defparameter` de los datos (si hay
+dudas, los pregunta; con `C-u`, siempre), usa el REPL de SLIME o Sly si está
+conectado o un `sbcl` aparte si no, deja los archivos en `salida/` junto al
+archivo y enseña el informe en el buffer `*situacion*`. En SLIME o Sly, tras
 `arrancar.lisp`, el paquete se cambia con `,in-package situacion.casos`.
+
+**Desde la terminal**, sin abrir SBCL:
+
+```sh
+cd Horario/tutoriales/situaciones
+./generar.sh leccion-1.lisp carga datos-de-carga
+```
+
+Los tres argumentos son el archivo, el nombre de la situación (lo que va
+después de `defsituacion`) y el nombre de los datos (lo que va después de
+`defparameter`). Deja los archivos en `./salida/`, dentro de la carpeta desde
+donde se llama.
+
+### Los datos fuera del archivo
+
+El tercer argumento de `generar.sh` también puede ser un archivo de datos
+`.json`. Sirve para tres cosas:
+
+- **Seguir en la página lo que se escribió en el Excel, o al revés.** La
+  página guarda sola lo que se escribe (sobrevive a recargar) y tiene botones
+  para descargar sus datos, cargar un archivo y volver a los originales. Del
+  libro los saca `python3 materializador/devolver_datos.py carga.xlsx
+  carga-datos.json`. Con ese archivo, `./generar.sh leccion-4.lisp carga
+  carga-datos.json` genera los tres documentos con lo escrito. (Solo hay
+  algo que devolver si la situación tiene campos de entrada: la de la
+  lección 1 no tiene, y el programa lo dice.)
+- **Traer los datos de una hoja de cálculo o de CSV** en vez de escribir
+  `(fila ...)` a mano: `./importar.sh leccion-4.lisp carga profesores.csv
+  asignaciones.csv` escribe `salida/carga-datos.json`. Cada archivo (o cada
+  hoja de un `.xlsx`) es una colección por su nombre, y la primera fila lleva
+  los nombres de los campos o sus etiquetas.
+- Un archivo de datos solo vale para su descripción: si es de otra, se dice y
+  no se genera nada.
 
 # Lección 2: lo que escribe el usuario y lo que se calcula solo
 
