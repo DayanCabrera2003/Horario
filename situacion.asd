@@ -70,6 +70,7 @@
                (:file "genericas")
                (:file "informe")
                (:file "carencia")
+               (:file "devolucion")
                (:file "requerimientos")))
 
 ;;; El analisis depende del nucleo. Ninguna arquitectura depende de el: para
