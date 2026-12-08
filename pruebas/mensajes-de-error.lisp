@@ -237,3 +237,21 @@
     (comprobar (dice-todo-p (cdr (first avisos)) "vista rejilla" "alumno" ":rol fijo"
                             "solo lectura" ":muestra nota")
                "el aviso tiene que decir por que y que poner en :muestra: ~s" avisos)))
+
+;;; ---------------------------------------------------------------------
+;;; Datos que la descripcion no declara
+;;; ---------------------------------------------------------------------
+
+(definir-prueba error-de-dato-no-declarado
+    "Errores: un campo de los datos que no esta declarado sugiere el parecido y que hacer"
+  (let ((mensaje (handler-case
+                     (progn (nucleo:hacer-entorno
+                             (situacion-de (con-coleccion-de-notas))
+                             (list (cons (nucleo:nombrar "notas")
+                                         (list (list (cons (nucleo:nombrar "alumno") "Ana")
+                                                     (cons (nucleo:nombrar "nta") 4))))))
+                            nil)
+                   (error (e) (princ-to-string e)))))
+    (comprobar (dice-todo-p mensaje "una fila de notas" "campo nta" "quisiste decir nota?"
+                            "corrige el nombre" "(campo nta :rol fijo)")
+               "el mensaje tiene que sugerir nota y decir las dos salidas: ~a" mensaje)))
