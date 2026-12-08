@@ -96,9 +96,14 @@
                     para cambiarlo esta (REDONDEAR EXPRESION N))."
                    nombre decimales)))
         (when (and dominio (not (eq rol :entrada)))
-          (error "El campo ~a tiene :DOMINIO pero su rol no es ENTRADA.~@
-                  Un dominio dice que puede escribir el usuario; si nadie~@
-                  escribe ahi, no significa nada." nombre))
+          (error "~a tiene :dominio y es :rol ~(~a~).~@
+                  Un :dominio dice que valores puede escribir el usuario (sale como~@
+                  lista para elegir), y en un campo ~:[derivado nadie escribe: se~@
+                  calcula~;fijo nadie escribe: el valor viene en los datos~].~@
+                  Si el usuario tiene que elegir el valor, pon :rol entrada; si no,~@
+                  quita el :dominio. Si lo que querias era senalar los datos que no~@
+                  son validos, eso se hace con una marca (:cuando ... :severidad ...)."
+                 (lugar-de-compilacion) rol (eq rol :fijo)))
         `(nucleo:hacer-campo
           :nombre ',(normalizar nombre)
           :etiqueta ,(opcion opciones :etiqueta (string-capitalize (symbol-name nombre)))
